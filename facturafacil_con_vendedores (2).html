@@ -1,0 +1,3404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FacturaFácil</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --verde: #1D9E75;
+  --verde-claro: #E1F5EE;
+  --verde-oscuro: #0F6E56;
+  --texto: #1a1a1a;
+  --texto-2: #6b7280;
+  --borde: #e5e7eb;
+  --fondo: #f9fafb;
+  --blanco: #ffffff;
+  --rojo: #ef4444;
+  --rojo-claro: #fef2f2;
+  --amarillo: #f59e0b;
+  --amarillo-claro: #fffbeb;
+  --radio: 12px;
+  --radio-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'DM Sans', sans-serif; background: var(--fondo); color: var(--texto); font-size: 15px; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--blanco); }
+
+/* HEADER */
+.header { background: var(--verde); color: white; padding: 16px 20px 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.header-logo { font-size: 18px; font-weight: 600; letter-spacing: -0.5px; }
+.header-sub { font-size: 11px; opacity: .75; }
+.header-btn { background: rgba(255,255,255,.2); border: none; color: white; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+
+/* NAV */
+.nav { display: flex; background: var(--blanco); border-bottom: 1px solid var(--borde); position: sticky; top: 54px; z-index: 99; }
+.nav-btn { flex: 1; padding: 10px 2px 8px; font-size: 11px; color: var(--texto-2); border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: inherit; border-bottom: 2px solid transparent; transition: all .15s; }
+.nav-btn svg { width: 20px; height: 20px; }
+.nav-btn.active { color: var(--verde); border-bottom-color: var(--verde); font-weight: 500; }
+
+/* SECTIONS */
+.section { display: none; flex: 1; padding: 16px; }
+.section.active { display: block; }
+
+/* CARDS */
+.card { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px; margin-bottom: 14px; }
+.card-title { font-size: 11px; font-weight: 600; color: var(--texto-2); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 12px; }
+
+/* FORM */
+.field { margin-bottom: 12px; }
+.field label { font-size: 12px; color: var(--texto-2); display: block; margin-bottom: 5px; font-weight: 500; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid var(--borde);
+  border-radius: var(--radio-sm); background: var(--fondo); color: var(--texto);
+  font-family: inherit; outline: none; transition: border .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--verde); background: white; }
+.field textarea { resize: none; height: 70px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* BUTTONS */
+.btn { width: 100%; padding: 12px; border-radius: var(--radio-sm); font-size: 14px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: opacity .15s, transform .1s; }
+.btn:active { transform: scale(.98); opacity: .9; }
+.btn-primary { background: var(--verde); color: white; }
+.btn-secondary { background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); }
+.btn-danger { background: var(--rojo-claro); color: var(--rojo); border: 1px solid #fca5a5; }
+.btn-sm { padding: 7px 14px; font-size: 13px; width: auto; border-radius: 20px; }
+
+/* STATS */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--fondo); border-radius: var(--radio-sm); padding: 14px; border: 1px solid var(--borde); }
+.stat-val { font-size: 22px; font-weight: 600; color: var(--texto); }
+.stat-lbl { font-size: 11px; color: var(--texto-2); margin-top: 2px; }
+.stat-verde .stat-val { color: var(--verde-oscuro); }
+
+/* LIST */
+.list-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borde); cursor: pointer; }
+.list-item:last-child { border-bottom: none; }
+.list-item:active { opacity: .7; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--verde-claro); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--verde-oscuro); flex-shrink: 0; }
+.list-info { flex: 1; min-width: 0; }
+.list-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-sub { font-size: 12px; color: var(--texto-2); margin-top: 1px; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.badge-green { background: var(--verde-claro); color: var(--verde-oscuro); }
+.badge-yellow { background: var(--amarillo-claro); color: #92400e; }
+.badge-red { background: var(--rojo-claro); color: #991b1b; }
+.badge-gray { background: var(--fondo); color: var(--texto-2); border: 1px solid var(--borde); }
+
+/* TABS */
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 7px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid var(--borde); background: var(--blanco); color: var(--texto-2); white-space: nowrap; font-family: inherit; transition: all .15s; }
+.tab.active { background: var(--verde); color: white; border-color: var(--verde); font-weight: 500; }
+
+/* PRODUCTO ROW */
+.prod-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+.prod-row:last-child { border-bottom: none; }
+.prod-name { flex: 1; font-size: 13px; font-weight: 500; min-width: 0; }
+.prod-detail { font-size: 11px; color: var(--texto-2); }
+.prod-price { font-size: 13px; font-weight: 600; color: var(--verde-oscuro); min-width: 72px; text-align: right; font-family: 'DM Mono', monospace; }
+
+/* QTY */
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--borde); background: var(--fondo); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--texto); line-height: 1; }
+.qty-val { font-size: 14px; font-weight: 600; min-width: 20px; text-align: center; }
+
+/* TOTAL BAR */
+.total-bar { background: var(--verde-claro); border-radius: var(--radio-sm); padding: 14px 16px; margin: 12px 0; }
+.total-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto-2); margin-bottom: 4px; }
+.total-row.main { font-size: 16px; font-weight: 700; color: var(--verde-oscuro); margin-bottom: 0; margin-top: 8px; padding-top: 8px; border-top: 1px solid #9FE1CB; }
+.total-num { font-family: 'DM Mono', monospace; font-weight: 500; color: var(--texto); }
+.total-row.main .total-num { color: var(--verde-oscuro); font-size: 18px; }
+
+/* UPLOAD */
+.upload-box { border: 2px dashed var(--borde); border-radius: var(--radio-sm); padding: 24px 16px; text-align: center; cursor: pointer; color: var(--texto-2); font-size: 13px; transition: border-color .15s; }
+.upload-box:hover { border-color: var(--verde); }
+.upload-box svg { width: 32px; height: 32px; margin-bottom: 8px; opacity: .4; }
+
+/* MAP BOX */
+.map-box { background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--radio-sm); height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: border-color .15s; }
+.map-box:hover { border-color: var(--verde); }
+.map-box svg { width: 28px; height: 28px; fill: var(--verde); }
+
+/* TOGGLE */
+.toggle-wrap { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.toggle-wrap:last-child { border-bottom: none; }
+.toggle-info { flex: 1; }
+.toggle-label { font-size: 14px; font-weight: 500; }
+.toggle-sub { font-size: 12px; color: var(--texto-2); margin-top: 2px; }
+.toggle { width: 44px; height: 24px; border-radius: 12px; background: var(--borde); position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0; border: none; }
+.toggle.on { background: var(--verde); }
+.toggle::after { content: ''; width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.toggle.on::after { left: 22px; }
+
+/* FACTURA PRINT */
+.factura-preview { background: white; border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; }
+.factura-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.factura-empresa { font-size: 16px; font-weight: 700; color: var(--verde); }
+.factura-num { font-size: 13px; color: var(--texto-2); text-align: right; }
+.factura-divider { height: 1px; background: var(--borde); margin: 12px 0; }
+.factura-cliente { font-size: 13px; margin-bottom: 12px; }
+.factura-cliente strong { display: block; font-size: 14px; }
+.factura-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+.factura-table th { padding: 6px 0; font-weight: 600; color: var(--texto-2); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--borde); }
+.factura-table td { padding: 7px 0; border-bottom: 1px solid #f3f4f6; }
+.factura-table td:last-child, .factura-table th:last-child { text-align: right; font-family: 'DM Mono', monospace; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 20px 20px 0 0; padding: 20px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+.modal-close { float: right; background: var(--fondo); border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 40px 20px; color: var(--texto-2); }
+.empty svg { width: 48px; height: 48px; opacity: .2; margin-bottom: 12px; }
+.empty p { font-size: 14px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1a1a1a; color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 999; opacity: 0; transition: all .3s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap input { padding-left: 36px; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--texto-2); pointer-events: none; }
+.search-icon svg { width: 16px; height: 16px; }
+
+/* CHIPS */
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--verde-claro); color: var(--verde-oscuro); display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.chip-x { font-size: 14px; line-height: 1; opacity: .7; }
+
+/* ===== TICKET 58MM ===== */
+.ticket-wrap { background: #f5f5f0; border-radius: var(--radio-sm); padding: 12px; display: flex; justify-content: center; margin-bottom: 12px; }
+.ticket-58 { width: 216px; background: white; font-family: 'Courier New', monospace; font-size: 11px; color: #000; padding: 10px 8px; border: 1px dashed #ccc; line-height: 1.5; }
+.ticket-58 .t-center { text-align: center; }
+.ticket-58 .t-right { text-align: right; }
+.ticket-58 .t-bold { font-weight: bold; }
+.ticket-58 .t-big { font-size: 14px; font-weight: bold; }
+.ticket-58 .t-line { border-top: 1px dashed #000; margin: 5px 0; }
+.ticket-58 .t-row { display: flex; justify-content: space-between; }
+.ticket-58 .t-row .t-name { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 130px; }
+.ticket-58 .t-row .t-amt { text-align: right; min-width: 70px; }
+.ticket-58 .t-logo { font-size: 16px; font-weight: bold; letter-spacing: 1px; }
+.ticket-58 .t-small { font-size: 9px; color: #555; }
+
+/* BT STATUS */
+.bt-status { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radio-sm); font-size: 13px; margin-bottom: 12px; }
+.bt-status.desconectado { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+.bt-status.conectado { background: var(--verde-claro); color: var(--verde-oscuro); border: 1px solid #9FE1CB; }
+.bt-status.buscando { background: var(--amarillo-claro); color: #92400e; border: 1px solid #fcd34d; }
+.bt-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.bt-status.desconectado .bt-dot { background: #ef4444; }
+.bt-status.conectado .bt-dot { background: var(--verde); animation: pulse 2s infinite; }
+.bt-status.buscando .bt-dot { background: #f59e0b; animation: pulse .8s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+
+/* VENDEDOR MODULE */
+.vendedor-card { background: linear-gradient(135deg, var(--verde-claro) 0%, #fff 100%); border: 2px solid #9FE1CB; border-radius: var(--radio); padding: 16px; margin-bottom: 12px; }
+.vendedor-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--verde); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: white; flex-shrink: 0; }
+.vendedor-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+.vendedor-stat { background: white; border-radius: var(--radio-sm); padding: 8px 6px; text-align: center; border: 1px solid var(--borde); }
+.vendedor-stat-val { font-size: 14px; font-weight: 700; color: var(--verde-oscuro); font-family: 'DM Mono', monospace; }
+.vendedor-stat-lbl { font-size: 9px; color: var(--texto-2); margin-top: 1px; }
+.coord-box { background: var(--verde-claro); border-radius: var(--radio-sm); padding: 10px 12px; font-size: 12px; color: var(--verde-oscuro); font-family: 'DM Mono', monospace; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.map-iframe { width: 100%; height: 160px; border-radius: var(--radio-sm); border: 1px solid var(--borde); margin-top: 8px; }
+.progress-bar { background: var(--borde); border-radius: 20px; height: 8px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 20px; background: var(--verde); transition: width .4s; }
+
+
+/* GS WIZARD */
+.gs-step-dot { width:28px;height:28px;border-radius:50%;background:var(--borde);color:var(--texto-2);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;border:2px solid var(--borde); }
+.gs-step-dot.active { background:var(--verde);color:white;border-color:var(--verde); }
+.gs-step-dot.done { background:var(--verde-oscuro);color:white;border-color:var(--verde-oscuro); }
+.gs-step-line { flex:1;height:2px;background:var(--borde);transition:background .3s; }
+.gs-step-line.done { background:var(--verde); }
+
+
+/* IMÁGENES */
+.img-upload-box { border: 2px dashed var(--borde); border-radius: var(--radio-sm); padding: 0; text-align: center; cursor: pointer; color: var(--texto-2); font-size: 13px; transition: border-color .2s, background .2s; overflow: hidden; position: relative; background: var(--fondo); }
+.img-upload-box:hover { border-color: var(--verde); background: var(--verde-claro); }
+.img-upload-box .placeholder { padding: 20px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.img-upload-box.has-img { border-style: solid; border-color: var(--verde); }
+.img-upload-box img { width: 100%; max-height: 160px; object-fit: contain; display: block; border-radius: calc(var(--radio-sm) - 2px); background: white; }
+.img-upload-box .img-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; gap: 8px; border-radius: calc(var(--radio-sm) - 2px); }
+.img-upload-box:hover .img-overlay { display: flex; }
+.img-overlay-btn { background: white; border: none; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; color: var(--texto); }
+.img-overlay-btn.danger { color: var(--rojo); }
+.prod-thumb { width: 40px; height: 40px; border-radius: var(--radio-sm); object-fit: cover; border: 1px solid var(--borde); flex-shrink: 0; background: var(--fondo); }
+.prod-thumb-placeholder { width: 40px; height: 40px; border-radius: var(--radio-sm); background: var(--verde-claro); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid #9FE1CB; }
+.logo-preview { max-height: 60px; max-width: 160px; object-fit: contain; border-radius: var(--radio-sm); border: 1px solid var(--borde); margin-bottom: 8px; display: block; }
+.factura-logo-img { max-height: 56px; max-width: 120px; object-fit: contain; }
+
+
+/* PANTALLA DE CARGA CLOUD */
+#cloud-loading {
+  position: fixed; inset: 0; z-index: 9999;
+  background: white;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 18px; padding: 32px;
+  font-family: 'DM Sans', sans-serif;
+}
+#cloud-loading .cl-logo { font-size: 22px; font-weight: 700; color: var(--verde); }
+#cloud-loading .cl-spinner {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 4px solid var(--verde-claro);
+  border-top-color: var(--verde);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#cloud-loading .cl-msg { font-size: 14px; color: var(--texto-2); text-align: center; max-width: 260px; line-height: 1.6; }
+#cloud-loading .cl-sub { font-size: 12px; color: #9ca3af; }
+
+/* BANNER SYNC */
+#sync-banner {
+  display: none;
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  z-index: 500;
+  background: var(--verde-oscuro); color: white;
+  padding: 10px 16px; font-size: 13px;
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+}
+#sync-banner.show { display: flex; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; animation: pulse .8s infinite; flex-shrink: 0; }
+
+/* NUBE en header */
+.header-cloud-btn {
+  background: rgba(255,255,255,.2); border: none; color: white;
+  border-radius: 8px; padding: 6px 10px; font-size: 11px;
+  cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px;
+}
+.header-cloud-btn .cloud-status-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #fbbf24;
+  transition: background .3s;
+}
+.header-cloud-btn .cloud-status-dot.connected { background: #6ee7b7; }
+.header-cloud-btn .cloud-status-dot.syncing { background: #fbbf24; animation: pulse .6s infinite; }
+.header-cloud-btn .cloud-status-dot.error { background: #fca5a5; }
+
+
+/* ===== RECORDATORIOS WA ===== */
+.nav-btn-wrap{position:relative;flex:1;}
+.prog-item{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--radio);padding:14px;margin-bottom:10px;}
+.prog-item.activo{border-left:4px solid #25D366;}
+.prog-item.pausado{border-left:4px solid var(--amarillo);opacity:.85;}
+.prog-item.enviado{border-left:4px solid var(--verde);opacity:.75;}
+.prog-item.pendiente{border-left:4px solid var(--rojo);}
+.wa-hora{font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--verde-oscuro);}
+.wa-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;}
+.wa-pill.activo{background:#d9f5e5;color:#145a32;}
+.wa-pill.pausado{background:var(--amarillo-claro);color:#7d5a00;}
+.wa-pill.enviado{background:var(--verde-claro);color:var(--verde-oscuro);}
+.wa-pill.pendiente{background:var(--rojo-claro);color:#991b1b;}
+.msg-preview{background:#e9fbe9;border-radius:0 10px 10px 10px;padding:10px 12px;font-size:12px;color:#1a1a1a;line-height:1.6;margin:8px 0;}
+.variable-chip{display:inline-block;background:var(--verde-claro);color:var(--verde-oscuro);border-radius:4px;padding:1px 6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid #9FE1CB;margin:2px;}
+.prog-count-badge{background:#25D366;color:white;border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;position:absolute;top:-3px;right:calc(50% - 16px);}
+
+@media print {
+  .no-print { display: none !important; }
+  .app { max-width: 100%; }
+  .factura-preview { border: none; padding: 0; }
+}
+@media print {
+  @page { size: 58mm auto; margin: 2mm; }
+  body.imprimiendo-ticket * { display: none !important; }
+  body.imprimiendo-ticket #ticket-print-frame { display: block !important; position: fixed; top: 0; left: 0; width: 58mm; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- PANTALLA DE CARGA NUBE -->
+<div id="cloud-loading" style="display:none">
+  <div class="cl-logo">☁️ FacturaFácil</div>
+  <div class="cl-spinner"></div>
+  <div class="cl-msg" id="cl-msg">Cargando datos desde Google Sheets...</div>
+  <div class="cl-sub" id="cl-sub">Sincronizando con la nube</div>
+  <button onclick="omitirCargaNube()" style="margin-top:8px;background:none;border:1px solid var(--borde);border-radius:20px;padding:8px 20px;font-size:12px;color:var(--texto-2);cursor:pointer;font-family:inherit">Abrir sin sincronizar</button>
+</div>
+
+<!-- BANNER SYNC -->
+<div id="sync-banner">
+  <div class="sync-dot"></div>
+  <span id="sync-banner-msg">Sincronizando con Google Sheets...</span>
+  <button onclick="document.getElementById('sync-banner').classList.remove('show')" style="background:none;border:none;color:white;font-size:16px;cursor:pointer;opacity:.7">✕</button>
+</div>
+
+
+
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div>
+        <div class="header-logo">FacturaFácil</div>
+        <div class="header-sub" id="empresa-nombre-header">Mi Negocio</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="header-cloud-btn" id="header-cloud-btn" onclick="mostrarEstadoNube()" title="Estado de sincronización">
+        <div class="cloud-status-dot" id="cloud-status-dot"></div>
+        <span id="cloud-status-label">Nube</span>
+      </button>
+      <button class="header-btn" onclick="showModal('modal-ayuda')">? Ayuda</button>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav" id="nav">
+    <button class="nav-btn active" onclick="go('inicio',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Inicio
+    </button>
+    <button class="nav-btn" onclick="go('clientes',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      Clientes
+    </button>
+    <button class="nav-btn" onclick="go('inventario',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.36C18 2.51 16.49 1 14.64 1c-1.15 0-2.12.59-2.79 1.48l-.85 1.14-.85-1.14C9.48 1.59 8.51 1 7.36 1 5.51 1 4 2.51 4 4.36c0 .48.11.92.18 1.36H2v13c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
+      Inventario
+    </button>
+    <button class="nav-btn" onclick="go('facturar',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+      Facturar
+    </button>
+    <button class="nav-btn" onclick="go('vendedores',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-1V6c0-2.76-2.24-5-5-5S9 3.24 9 6v1H4v13c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V7zm-9-1c0-1.66 1.34-3 3-3s3 1.34 3 3v1h-6V6zm4 10v2h-2v-2c-.55-.34-1-.95-1-1.63C12 13.52 12.9 13 14 13s2 .52 2 1.37c0 .68-.45 1.29-1 1.63z"/></svg>
+      Vendedores
+    </button>
+    <div class="nav-btn-wrap">
+      <button class="nav-btn" style="width:100%;flex:1" onclick="go('recordatorios',this)">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/><path d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg>
+        <span style="font-size:10px">Avisos WA</span>
+      </button>
+      <span class="prog-count-badge" id="nav-rec-count" style="display:none">0</span>
+    </div>
+    <button class="nav-btn" onclick="go('config',this)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      Config
+    </button>
+  </div>
+
+  <!-- ===== INICIO ===== -->
+  <div id="sec-inicio" class="section active">
+    <div class="stats" id="stats-box"></div>
+    <div class="card">
+      <div class="card-title">Facturas recientes</div>
+      <div id="lista-recientes"></div>
+    </div>
+    <button class="btn btn-primary" onclick="go('facturar', document.querySelectorAll('.nav-btn')[3]); nuevaFactura()">+ Nueva factura</button>
+  </div>
+
+  <!-- ===== CLIENTES ===== -->
+  <div id="sec-clientes" class="section">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'tc-lista')">Clientes</button>
+      <button class="tab" onclick="switchTab(this,'tc-nuevo')">+ Nuevo</button>
+    </div>
+    <div id="tc-lista">
+      <div class="search-wrap">
+        <span class="search-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+        <input type="search" placeholder="Buscar cliente..." oninput="filtrarClientes(this.value)" style="padding-left:36px">
+      </div>
+      <div class="card" id="clientes-lista"></div>
+    </div>
+    <div id="tc-nuevo" style="display:none">
+      <div class="card">
+        <div class="card-title" id="c-form-title">Registrar cliente</div>
+        <div class="field"><label>Nombre del establecimiento *</label><input id="c-establecimiento" placeholder="Ej: Tienda La Esperanza"></div>
+        <div class="field-row">
+          <div class="field"><label>Nombre *</label><input id="c-nombre" placeholder="Nombre"></div>
+          <div class="field"><label>Apellidos *</label><input id="c-apellidos" placeholder="Apellidos"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Identificación</label><input id="c-id" placeholder="NIT / CC"></div>
+          <div class="field"><label>Teléfono</label><input id="c-phone" type="tel" placeholder="310 000 0000"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="c-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="field"><label>Dirección</label><input id="c-dir" placeholder="Calle, ciudad"></div>
+        <div class="field"><label>Ubicación (georreferencia)</label>
+          <div class="map-box" onclick="geolocate()">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            <span id="geo-label" style="font-size:12px;color:var(--texto-2)">Tocar para detectar ubicación GPS</span>
+          </div>
+          <input type="hidden" id="c-lat"><input type="hidden" id="c-lng">
+        </div>
+        <div class="field"><label>Notas</label><textarea id="c-notas" placeholder="Observaciones del cliente..."></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-secondary" id="c-cancel-btn" onclick="cancelarEdicionCliente()" style="display:none">✕ Cancelar</button><button class="btn btn-primary" id="c-save-btn" onclick="guardarCliente()">Guardar cliente</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INVENTARIO ===== -->
+  <div id="sec-inventario" class="section">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'ti-prod')">Productos</button>
+      <button class="tab" onclick="switchTab(this,'ti-nuevo')">+ Producto</button>
+      <button class="tab" onclick="switchTab(this,'ti-cargar')">Importar</button>
+      <button class="tab" onclick="switchTab(this,'ti-mov')">Movimientos</button>
+    </div>
+    <div id="ti-prod">
+      <div class="search-wrap">
+        <span class="search-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+        <input type="search" placeholder="Buscar producto..." oninput="filtrarProductos(this.value)" style="padding-left:36px">
+      </div>
+      <div class="card" id="productos-lista"></div>
+    </div>
+    <div id="ti-nuevo" style="display:none">
+      <div class="card">
+        <div class="card-title" id="p-form-title">Nuevo producto</div>
+
+        <!-- Imagen del producto -->
+        <div class="field">
+          <label>Imagen del producto</label>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div class="img-upload-box" id="prod-img-box" onclick="triggerProdImgUpload()" style="width:100px;height:100px;flex-shrink:0">
+              <div class="placeholder" id="prod-img-placeholder" style="padding:14px 8px">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" style="opacity:.3"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                <div style="font-size:11px">Foto</div>
+              </div>
+              <img id="prod-img-preview" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--radio-sm) - 2px)" alt="">
+              <div class="img-overlay" id="prod-img-overlay">
+                <button class="img-overlay-btn danger" onclick="event.stopPropagation();eliminarImgProd()" style="font-size:11px;padding:4px 10px">🗑</button>
+              </div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="field" style="margin-bottom:8px"><label>Nombre del producto *</label><input id="p-nombre" placeholder="Ej: Arroz Diana 1kg"></div>
+              <div class="field" style="margin:0"><label>Código / Referencia</label><input id="p-codigo" placeholder="Ej: ARR-001"></div>
+            </div>
+          </div>
+          <input type="file" id="prod-img-input" accept="image/*" style="display:none" onchange="cargarImgProd(event)">
+        </div>
+
+        <div class="field-row">
+          <div class="field"><label>Precio (COP) *</label><input id="p-precio" type="number" placeholder="0"></div>
+          <div class="field"><label>Stock inicial</label><input id="p-stock" type="number" placeholder="0"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Stock mínimo alerta</label><input id="p-stock-min" type="number" placeholder="5"></div>
+          <div class="field"><label>Categoría</label><input id="p-categoria" placeholder="Ej: Alimentos, Bebidas..."></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-secondary" id="p-cancel-btn" onclick="cancelarEdicionProducto()" style="display:none">✕ Cancelar</button><button class="btn btn-primary" id="p-save-btn" onclick="guardarProducto()">Guardar producto</button></div>
+      </div>
+    </div>
+    <div id="ti-cargar" style="display:none">
+      <div class="card">
+        <div class="card-title">Importar desde archivo</div>
+        <div class="upload-box" onclick="document.getElementById('file-input').click()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+          <div style="font-weight:500;margin-bottom:4px">Subir archivo CSV o Excel</div>
+          <div style="font-size:11px">Columnas: nombre, precio, stock, codigo, categoria</div>
+        </div>
+        <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display:none" onchange="importarCSV(event)">
+        <div style="margin:12px 0;text-align:center;font-size:12px;color:var(--texto-2)">— o —</div>
+        <div class="field"><label>Pegar datos CSV directamente</label>
+          <textarea id="csv-paste" placeholder="nombre,precio,stock,codigo&#10;Arroz Diana 1kg,3200,100,ARR-001&#10;Aceite 1L,12500,50,ACE-001" style="height:120px;font-family:'DM Mono',monospace;font-size:12px"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="importarCSVTexto()">Importar productos</button>
+        <button class="btn btn-secondary" style="margin-top:8px" onclick="descargarPlantilla()">Descargar plantilla CSV</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Vincular Google Sheets</div>
+        <div class="field"><label>URL de tu hoja de cálculo</label><input id="gs-url-inv" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+        <button class="btn btn-secondary" onclick="toast('Para sincronizar con Google Sheets, ve a Configuración y agrega tu API key.')">Ver instrucciones</button>
+      </div>
+    </div>
+    <div id="ti-mov" style="display:none">
+      <div class="card">
+        <div class="card-title">Registrar movimiento</div>
+        <div class="field"><label>Tipo</label>
+          <select id="mov-tipo"><option value="entrada">Entrada (compra / recepción)</option><option value="salida">Salida (ajuste manual)</option></select>
+        </div>
+        <div class="field"><label>Producto</label>
+          <select id="mov-producto"></select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Cantidad</label><input id="mov-qty" type="number" placeholder="0" min="1"></div>
+          <div class="field"><label>Fecha</label><input id="mov-fecha" type="date"></div>
+        </div>
+        <div class="field"><label>Proveedor / Notas</label><input id="mov-notas" placeholder="Opcional"></div>
+        <button class="btn btn-primary" onclick="registrarMovimiento()">Registrar movimiento</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Historial reciente</div>
+        <div id="movimientos-lista"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FACTURAR ===== -->
+  <div id="sec-facturar" class="section">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'tf-nueva')">Nueva factura</button>
+      <button class="tab" onclick="switchTab(this,'tf-historial')">Historial</button>
+    </div>
+    <div id="tf-nueva">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <div style="font-size:18px;font-weight:700;color:var(--verde)" id="f-num">Factura #001</div>
+            <div style="font-size:12px;color:var(--texto-2)" id="f-fecha"></div>
+          </div>
+          <span class="badge badge-yellow">Borrador</span>
+        </div>
+        <div class="field"><label>Cliente *</label>
+          <select id="f-cliente" onchange="seleccionarCliente(this.value)">
+            <option value="">— Seleccionar cliente —</option>
+          </select>
+        </div>
+        <div id="f-cliente-info" style="display:none;font-size:12px;color:var(--texto-2);background:var(--fondo);padding:8px;border-radius:var(--radio-sm);margin-top:-6px;margin-bottom:8px"></div>
+        <div class="field">
+          <label style="display:flex;align-items:center;justify-content:space-between">
+            <span>Vendedor</span>
+            <span id="f-vendedor-comision" style="font-size:11px;color:var(--verde-oscuro);font-weight:600"></span>
+          </label>
+          <select id="f-vendedor" onchange="seleccionarVendedorFactura(this.value)">
+            <option value="">&#8212; Sin vendedor asignado &#8212;</option>
+          </select>
+        </div>
+        <div id="f-vendedor-info" style="display:none;font-size:12px;color:var(--verde-oscuro);background:var(--verde-claro);padding:8px;border-radius:var(--radio-sm);margin-top:-6px;margin-bottom:8px;border:1px solid #9FE1CB"></div>
+        <div class="field-row">
+          <select id="f-iva" style="display:none">
+              <option value="0" selected>0% (Exento)</option>
+              <option value="5">5%</option>
+              <option value="19" selected>19%</option>
+            </select>
+          </div>
+          <div class="field"><label>Forma de pago</label>
+            <select id="f-pago">
+              <option>Efectivo</option><option>Transferencia</option><option>Nequi</option><option>Daviplata</option><option>Crédito</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Productos en la factura</div>
+        <div id="f-items"></div>
+        <div style="margin-top:10px">
+          <button class="btn btn-secondary" onclick="showModal('modal-agregar-prod')" style="font-size:13px;padding:9px">+ Agregar producto</button>
+        </div>
+        <div class="total-bar" id="f-totales" style="display:none">
+          <div class="total-row"><span>Subtotal</span><span class="total-num" id="f-subtotal">$0</span></div>
+          <div class="total-row" id="f-comision-row" style="display:none"><span id="f-comision-label">Comision vendedor</span><span class="total-num" id="f-comision-val">$0</span></div>
+          <div class="total-row main"><span>TOTAL</span><span class="total-num" id="f-total">$0</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field"><label>Notas / Observaciones</label><textarea id="f-notas" placeholder="Ej: Entrega en tienda, condiciones especiales..."></textarea></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+        <button class="btn btn-secondary" onclick="guardarFactura()">Guardar</button>
+        <button class="btn btn-primary" onclick="imprimirFactura()">Imprimir / PDF</button>
+      </div>
+    </div>
+
+    <div id="tf-historial" style="display:none">
+      <div class="card" id="facturas-historial"></div>
+    </div>
+  </div>
+
+
+  <!-- ===== VENDEDORES ===== -->
+  <div id="sec-vendedores" class="section">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'tv-lista')">Vendedores</button>
+      <button class="tab" onclick="switchTab(this,'tv-nuevo')">+ Nuevo</button>
+      <button class="tab" onclick="switchTab(this,'tv-ventas')">Crear Venta</button>
+    </div>
+
+    <!-- Lista vendedores -->
+    <div id="tv-lista">
+      <div class="search-wrap">
+        <span class="search-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+        <input type="search" placeholder="Buscar vendedor..." oninput="filtrarVendedores(this.value)" style="padding-left:36px">
+      </div>
+      <div id="vendedores-lista"></div>
+      <button class="btn btn-primary" style="margin-top:6px" onclick="switchTab(document.querySelector('#sec-vendedores .tabs .tab:nth-child(2)'),'tv-nuevo')">+ Nuevo vendedor</button>
+    </div>
+
+    <!-- Nuevo vendedor -->
+    <div id="tv-nuevo" style="display:none">
+      <div class="card">
+        <div class="card-title" id="v-form-title">Registrar vendedor</div>
+        <div class="field-row">
+          <div class="field"><label>Nombre *</label><input id="v-nombre" placeholder="Nombre"></div>
+          <div class="field"><label>Apellidos *</label><input id="v-apellidos" placeholder="Apellidos"></div>
+        </div>
+        <div class="field"><label>Zona / Ruta</label><input id="v-zona" placeholder="Ej: Zona Norte, Ruta 1..."></div>
+        <div class="field-row">
+          <div class="field"><label>Cédula</label><input id="v-cedula" placeholder="CC / NIT"></div>
+          <div class="field"><label>Teléfono</label><input id="v-tel" type="tel" placeholder="310 000 0000"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="v-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="field-row">
+          <div class="field"><label>Meta mensual (COP)</label><input id="v-meta" type="number" placeholder="0"></div>
+          <div class="field"><label>% Comisión</label><input id="v-comision" type="number" placeholder="5" min="0" max="100" step="0.5"></div>
+        </div>
+
+        <div class="card-title" style="margin-top:8px;margin-bottom:10px">📍 Dirección y Ubicación</div>
+        <div class="field">
+          <label>Dirección</label>
+          <div style="display:flex;gap:6px">
+            <input id="v-dir" placeholder="Calle, barrio, ciudad..." style="flex:1">
+            <button class="btn btn-secondary btn-sm" onclick="geocodeVendedor()" style="white-space:nowrap;padding:0 12px">Buscar</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Latitud</label><input id="v-lat" type="number" step="0.000001" placeholder="3.4516" oninput="actualizarMapaVendedor()"></div>
+          <div class="field"><label>Longitud</label><input id="v-lng" type="number" step="0.000001" placeholder="-76.5320" oninput="actualizarMapaVendedor()"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <button class="btn btn-secondary" style="font-size:12px;padding:9px" onclick="geolocateVendedor()">📡 GPS Automático</button>
+          <button class="btn btn-secondary" style="font-size:12px;padding:9px" onclick="abrirGoogleMapsVendedor()">🗺 Abrir Google Maps</button>
+        </div>
+        <div id="v-coord-label" class="coord-box" style="display:none">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+          <span id="v-coord-txt">Sin coordenadas</span>
+          <a id="v-maps-link" href="#" target="_blank" style="margin-left:auto;font-size:11px;color:var(--verde-oscuro);text-decoration:none">Ver en Maps →</a>
+        </div>
+        <div id="v-mapa-preview" style="display:none;margin-top:10px">
+          <iframe id="v-mapa-iframe" class="map-iframe" frameborder="0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+
+        <div class="field" style="margin-top:12px"><label>Notas</label><textarea id="v-notas" placeholder="Observaciones del vendedor..."></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-secondary" id="v-cancel-btn" onclick="cancelarEdicionVendedor()" style="display:none">✕ Cancelar</button><button class="btn btn-primary" id="v-save-btn" onclick="guardarVendedor()">Guardar vendedor</button></div>
+      </div>
+    </div>
+
+    <!-- Ventas por vendedor -->
+    <div id="tv-ventas" style="display:none">
+      <div class="card">
+        <div class="card-title">Registrar venta por vendedor</div>
+        <div class="field"><label>Vendedor *</label>
+          <select id="vv-vendedor" onchange="cargarInfoVendedor(this.value)">
+            <option value="">— Seleccionar vendedor —</option>
+          </select>
+        </div>
+        <div id="vv-vendedor-info" style="display:none;font-size:12px;color:var(--texto-2);background:var(--fondo);padding:8px;border-radius:var(--radio-sm);margin-top:-6px;margin-bottom:10px"></div>
+        <div class="field"><label>Cliente *</label>
+          <select id="vv-cliente">
+            <option value="">— Seleccionar cliente —</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Fecha</label><input id="vv-fecha" type="date"></div>
+          <div class="field"><label>Forma de pago</label>
+            <select id="vv-pago"><option>Efectivo</option><option>Transferencia</option><option>Nequi</option><option>Daviplata</option><option>Crédito</option></select>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="showModal('modal-agregar-prod-vv')" style="font-size:13px;padding:9px;margin-bottom:10px">+ Agregar producto</button>
+        <div id="vv-items"><div style="text-align:center;padding:16px;color:var(--texto-2);font-size:13px">Sin productos aún</div></div>
+        <div class="total-bar" id="vv-totales" style="display:none">
+          <div class="total-row"><span>Subtotal</span><span class="total-num" id="vv-subtotal">$0</span></div>
+          
+          <div class="total-row"><span>Comisión vendedor</span><span class="total-num" id="vv-comision-val">$0</span></div>
+          <div class="total-row main"><span>TOTAL</span><span class="total-num" id="vv-total">$0</span></div>
+        </div>
+        <div class="field"><label>Notas</label><textarea id="vv-notas" placeholder="Observaciones de la venta..." style="height:50px"></textarea></div>
+        <button class="btn btn-primary" style="margin-top:4px" onclick="registrarVentaVendedor()">✓ Registrar venta</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Resumen por vendedor</div>
+        <div id="vv-resumen"><div class="empty"><p>Selecciona un vendedor para ver su resumen</p></div></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== RECORDATORIOS WHATSAPP ===== -->
+  <div id="sec-recordatorios" class="section">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'tr-lista')">&#x1F4CB; Programados</button>
+      <button class="tab" onclick="switchTab(this,'tr-nuevo')">+ Nuevo aviso</button>
+      <button class="tab" onclick="switchTab(this,'tr-plantillas')">&#x270F;&#xFE0F; Plantillas</button>
+    </div>
+    <div id="tr-lista">
+      <div id="rec-lista-container"></div>
+      <button class="btn btn-primary" style="margin-top:6px" onclick="switchTab(document.querySelectorAll('#sec-recordatorios .tab')[1],'tr-nuevo');cargarFormRec()">+ Programar nuevo aviso</button>
+    </div>
+    <div id="tr-nuevo" style="display:none">
+      <div class="card">
+        <div class="card-title" id="rec-form-title">Programar aviso WhatsApp</div>
+        <div class="field"><label>Tipo de aviso</label>
+          <select id="rec-tipo" onchange="onRecTipoChange(this.value)">
+            <option value="pedido">&#x1F6D2; Recordatorio pedido / entrega</option>
+            <option value="pago">&#x1F4B0; Recordatorio pago / cobro</option>
+            <option value="cumple">&#x1F382; Felicitacion cumpleanos cliente</option>
+            <option value="promo">&#x1F381; Promocion / oferta especial</option>
+            <option value="personalizado">&#x270D;&#xFE0F; Mensaje personalizado</option>
+          </select>
+        </div>
+        <div class="field"><label>Cliente *</label>
+          <select id="rec-cliente" onchange="onRecClienteChange(this.value)">
+            <option value="">&#x2014; Seleccionar cliente &#x2014;</option>
+          </select>
+        </div>
+        <div id="rec-cliente-tel" style="display:none;font-size:12px;background:var(--fondo);padding:8px;border-radius:var(--radio-sm);margin-top:-6px;margin-bottom:10px;color:var(--texto-2)"></div>
+        <div class="field-row">
+          <div class="field"><label>Fecha de envio *</label><input type="date" id="rec-fecha"></div>
+          <div class="field"><label>Hora de envio</label><input type="time" id="rec-hora" value="08:00"></div>
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:center;justify-content:space-between">
+            <span>Mensaje *</span>
+            <span style="font-size:11px;color:var(--texto-2)">Toca para insertar</span>
+          </label>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px" id="rec-variables"></div>
+          <textarea id="rec-mensaje" style="height:110px;font-size:13px;line-height:1.6" placeholder="Escribe el mensaje aqui..." oninput="actualizarPreviewRec()"></textarea>
+          <div style="font-size:11px;color:var(--texto-2);margin-top:6px;margin-bottom:4px">Vista previa:</div>
+          <div class="msg-preview" id="rec-preview"></div>
+        </div>
+        <div class="field"><label>Repetir</label>
+          <select id="rec-repetir">
+            <option value="nunca">Solo una vez</option>
+            <option value="semanal">Semanalmente</option>
+            <option value="mensual">Mensualmente</option>
+          </select>
+        </div>
+        <div class="field"><label>Factura relacionada (opcional)</label>
+          <select id="rec-factura" onchange="actualizarPreviewRec()"><option value="">&#x2014; Sin factura &#x2014;</option></select>
+        </div>
+        <div class="field"><label>Notas internas</label><input id="rec-notas" placeholder="Ej: Cliente pide recordatorio semanal"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <button class="btn btn-secondary" id="rec-cancel-btn" onclick="cancelarRec()" style="display:none">&#x2715; Cancelar</button>
+          <button class="btn btn-primary" id="rec-save-btn" onclick="guardarRecordatorio()" style="grid-column:span 2">Guardar aviso</button>
+        </div>
+      </div>
+    </div>
+    <div id="tr-plantillas" style="display:none">
+      <div class="card">
+        <div class="card-title">&#x270F;&#xFE0F; Plantillas de mensajes</div>
+        <div style="font-size:12px;color:var(--texto-2);margin-bottom:12px;line-height:1.7">
+          Edita los textos base para cada tipo de aviso. Variables disponibles:
+          <span class="variable-chip">{{cliente}}</span>
+          <span class="variable-chip">{{negocio}}</span>
+          <span class="variable-chip">{{fecha}}</span>
+          <span class="variable-chip">{{total}}</span>
+          <span class="variable-chip">{{factura}}</span>
+          <span class="variable-chip">{{producto}}</span>
+        </div>
+        <div id="plantillas-lista"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="guardarPlantillas()">Guardar plantillas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONFIG ===== -->
+  <div id="sec-config" class="section">
+    <div class="card">
+      <div class="card-title">Mi empresa</div>
+
+      <!-- Logo de la empresa -->
+      <div class="field">
+        <label style="display:flex;align-items:center;justify-content:space-between">
+          <span>Logo de la empresa</span>
+          <span style="font-size:11px;color:var(--texto-2)">Aparece en facturas y tickets</span>
+        </label>
+        <div class="img-upload-box" id="logo-upload-box" onclick="triggerLogoUpload()" style="height:110px">
+          <div class="placeholder" id="logo-placeholder">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" style="opacity:.3"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            <div style="font-weight:500">Subir logo</div>
+            <div style="font-size:11px">PNG, JPG · Máx 2MB</div>
+          </div>
+          <img id="logo-preview-img" style="display:none;width:100%;max-height:106px;object-fit:contain;padding:8px;background:white" alt="Logo empresa">
+          <div class="img-overlay" id="logo-overlay">
+            <button class="img-overlay-btn" onclick="event.stopPropagation();triggerLogoUpload()">✏️ Cambiar</button>
+            <button class="img-overlay-btn danger" onclick="event.stopPropagation();eliminarLogo()">🗑 Quitar</button>
+          </div>
+        </div>
+        <input type="file" id="logo-file-input" accept="image/*" style="display:none" onchange="cargarLogo(event)">
+      </div>
+
+      <div class="field"><label>Nombre del negocio</label><input id="cfg-empresa" placeholder="Mi Negocio SAS"></div>
+      <div class="field"><label>NIT / RUT</label><input id="cfg-nit" placeholder="900.123.456-1"></div>
+      <div class="field"><label>Teléfono</label><input id="cfg-tel" placeholder="+57 310 000 0000"></div>
+      <div class="field"><label>Email</label><input id="cfg-email" type="email" placeholder="info@minegocio.com"></div>
+      <div class="field"><label>Dirección</label><input id="cfg-dir" placeholder="Cali, Valle del Cauca"></div>
+      <div class="field"><label>Prefijo de facturas</label><input id="cfg-prefijo" placeholder="Ej: F- o FAC-" value="F-"></div>
+      <button class="btn btn-primary" onclick="guardarConfig()">Guardar configuración</button>
+    </div>
+
+    <div class="card" id="gs-card">
+      <div class="card-title">🔗 Google Sheets — Sincronización</div>
+
+      <!-- Barra de estado -->
+      <div id="gs-status-bar" style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--radio-sm);font-size:13px;margin-bottom:14px;background:var(--fondo);border:2px solid var(--borde);transition:all .3s">
+        <div id="gs-dot" style="width:10px;height:10px;border-radius:50%;background:#d1d5db;flex-shrink:0;transition:background .3s"></div>
+        <div style="flex:1;min-width:0">
+          <div id="gs-status-txt" style="font-weight:600;font-size:13px">Sin configurar</div>
+          <div id="gs-status-sub" style="font-size:11px;color:var(--texto-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sigue el asistente para conectar tu hoja</div>
+        </div>
+        <button id="gs-test-btn" class="btn btn-sm btn-secondary" onclick="probarConexionGS()" style="font-size:12px;padding:7px 12px;white-space:nowrap">⚡ Probar</button>
+      </div>
+
+      <!-- Campo URL -->
+      <div class="field">
+        <label style="display:flex;align-items:center;justify-content:space-between">
+          <span>URL del Web App</span>
+          <button onclick="showModal('modal-gs-wizard')" style="background:none;border:none;color:var(--verde);font-size:12px;cursor:pointer;font-family:inherit;font-weight:600">¿Cómo obtenerla? →</button>
+        </label>
+        <input id="cfg-gs-script" placeholder="https://script.google.com/macros/s/AKfyc.../exec" style="font-size:12px" oninput="onGsUrlInput()">
+      </div>
+
+      <!-- Botones de acción -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <button class="btn btn-secondary" style="font-size:13px" onclick="probarConexionGS()">⚡ Probar conexión</button>
+        <button class="btn btn-primary" style="font-size:13px" onclick="sincronizarTodoGS()" id="gs-sync-btn">🔄 Sincronizar todo</button>
+      </div>
+
+      <!-- Último sync -->
+      <div id="gs-last-sync" style="display:none;font-size:11px;color:var(--texto-2);text-align:center;margin-bottom:10px"></div>
+
+      <!-- Resumen de datos -->
+      <div id="gs-data-summary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+        <div style="background:var(--fondo);border-radius:var(--radio-sm);padding:8px;text-align:center;border:1px solid var(--borde)">
+          <div style="font-size:18px;font-weight:700;color:var(--verde)" id="gs-count-clientes">0</div>
+          <div style="font-size:10px;color:var(--texto-2)">Clientes</div>
+        </div>
+        <div style="background:var(--fondo);border-radius:var(--radio-sm);padding:8px;text-align:center;border:1px solid var(--borde)">
+          <div style="font-size:18px;font-weight:700;color:var(--verde)" id="gs-count-facturas">0</div>
+          <div style="font-size:10px;color:var(--texto-2)">Facturas</div>
+        </div>
+        <div style="background:var(--fondo);border-radius:var(--radio-sm);padding:8px;text-align:center;border:1px solid var(--borde)">
+          <div style="font-size:18px;font-weight:700;color:var(--verde)" id="gs-count-vendedores">0</div>
+          <div style="font-size:10px;color:var(--texto-2)">Vendedores</div>
+        </div>
+      </div>
+
+      <!-- Toggle auto-sync -->
+      <div class="toggle-wrap" style="padding-top:10px">
+        <div class="toggle-info">
+          <div class="toggle-label">Auto-sincronizar al guardar</div>
+          <div class="toggle-sub">Envía cada registro nuevo automáticamente</div>
+        </div>
+        <button class="toggle" id="tog-autosync" onclick="toggleSwitch(this)"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Integraciones</div>
+      <div class="toggle-wrap">
+        <div class="toggle-info">
+          <div class="toggle-label">WhatsApp Business</div>
+          <div class="toggle-sub">Enviar facturas por WhatsApp</div>
+        </div>
+        <button class="toggle on" id="tog-wa" onclick="toggleSwitch(this)"></button>
+      </div>
+      <div class="toggle-wrap">
+        <div class="toggle-info">
+          <div class="toggle-label">CRM / Formularios</div>
+          <div class="toggle-sub">Captura de leads automática</div>
+        </div>
+        <button class="toggle" id="tog-crm" onclick="toggleSwitch(this)"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Impresora térmica ASC38 58mm</div>
+      <div id="cfg-bt-status" class="bt-status desconectado" style="margin-bottom:12px">
+        <div class="bt-dot"></div>
+        <div style="flex:1"><div id="cfg-bt-txt" style="font-weight:500">No conectada</div><div id="cfg-bt-sub" style="font-size:11px;margin-top:1px">ASC38 Bluetooth 58mm</div></div>
+        <button class="btn btn-sm btn-secondary" onclick="conectarBluetoothConfig()" style="width:auto;padding:6px 12px;font-size:12px" id="cfg-bt-btn">Conectar</button>
+      </div>
+      <div class="field"><label>Ancho de papel</label>
+        <select id="cfg-papel"><option value="58" selected>58mm (ASC38)</option><option value="80">80mm</option></select>
+      </div>
+      <div class="toggle-wrap">
+        <div class="toggle-info"><div class="toggle-label">Corte automático de papel</div><div class="toggle-sub">Enviar comando de corte al imprimir</div></div>
+        <button class="toggle on" id="tog-corte" onclick="toggleSwitch(this)"></button>
+      </div>
+      <div class="toggle-wrap">
+        <div class="toggle-info"><div class="toggle-label">Imprimir logo en ticket</div><div class="toggle-sub">Mostrar nombre empresa en grande</div></div>
+        <button class="toggle on" id="tog-logo-ticket" onclick="toggleSwitch(this)"></button>
+      </div>
+      <div class="toggle-wrap">
+        <div class="toggle-info"><div class="toggle-label">Pie de página personalizado</div><div class="toggle-sub">Mensaje al final del ticket</div></div>
+        <button class="toggle" id="tog-pie" onclick="toggleSwitch(this)"></button>
+      </div>
+      <div class="field" style="margin-top:10px"><label>Texto de pie de página</label><input id="cfg-pie" placeholder="Ej: ¡Gracias por su compra! Vuelva pronto."></div>
+      <button class="btn btn-primary" onclick="guardarConfigImpresora()">Guardar configuración impresora</button>
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="imprimirTicketPrueba()">Imprimir ticket de prueba</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Datos</div>
+            <button class="btn btn-secondary" onclick="descargarAppHTML()" style="margin-bottom:8px">&#x2B07; Descargar app como HTML</button>
+      <button class="btn btn-secondary" onclick="exportarTodo()" style="margin-bottom:8px">Exportar todo como JSON</button>
+      <button class="btn btn-danger" onclick="if(confirm('¿Borrar TODOS los datos? Esta acción no se puede deshacer.')) resetearDatos()">Restablecer datos</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: Agregar producto a venta de vendedor -->
+<div class="modal-overlay" id="modal-agregar-prod-vv">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="modal-title" style="margin:0">Agregar producto (vendedor)</div>
+      <button class="modal-close" onclick="closeModal('modal-agregar-prod-vv')">&#x2715;</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+      <input type="search" id="modal-search-prod-vv" placeholder="Buscar producto..." oninput="filtrarModalProductosVV(this.value)" style="padding-left:36px">
+    </div>
+    <div id="modal-prod-lista-vv" style="max-height:360px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- MODAL: Ver vendedor -->
+<div class="modal-overlay" id="modal-ver-vendedor">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="modal-title" style="margin:0">Perfil del Vendedor</div>
+      <button class="modal-close" onclick="closeModal('modal-ver-vendedor')">&#x2715;</button>
+    </div>
+    <div id="modal-vendedor-content"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+      <button class="btn btn-secondary" onclick="editarVendedor(vendedorViendoId)">✏️ Editar</button><button class="btn btn-danger" onclick="eliminarVendedor()">Eliminar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-ver-vendedor')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: Detalle producto -->
+<div class="modal-overlay" id="modal-prod-detalle">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="modal-title" style="margin:0">Detalle del producto</div>
+      <button class="modal-close" onclick="closeModal('modal-prod-detalle')">&#x2715;</button>
+    </div>
+    <div id="modal-prod-detalle-content"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+      <button class="btn btn-secondary" onclick="editarProducto(prodViendoId)">✏️ Editar</button><button class="btn btn-danger" onclick="eliminarProducto()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Agregar producto a factura -->
+<div class="modal-overlay" id="modal-agregar-prod">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="modal-title" style="margin:0">Agregar producto</div>
+      <button class="modal-close" onclick="closeModal('modal-agregar-prod')">✕</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+      <input type="search" id="modal-search-prod" placeholder="Buscar producto..." oninput="filtrarModalProductos(this.value)" style="padding-left:36px">
+    </div>
+    <div id="modal-prod-lista" style="max-height:360px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- MODAL: Wizard Google Sheets -->
+<div class="modal-overlay" id="modal-gs-wizard">
+  <div class="modal" style="max-height:90vh;overflow-y:auto;padding:0">
+
+    <!-- Header fijo -->
+    <div style="padding:18px 20px 14px;border-bottom:1px solid var(--borde);position:sticky;top:0;background:white;z-index:10">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:16px;font-weight:700">Conectar Google Sheets</div>
+          <div style="font-size:12px;color:var(--texto-2);margin-top:2px">Asistente paso a paso</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-gs-wizard')">&#x2715;</button>
+      </div>
+      <!-- Stepper -->
+      <div style="display:flex;align-items:center;margin-top:14px;gap:0">
+        <div class="gs-step-dot active" id="sdot-1">1</div>
+        <div class="gs-step-line" id="sline-1"></div>
+        <div class="gs-step-dot" id="sdot-2">2</div>
+        <div class="gs-step-line" id="sline-2"></div>
+        <div class="gs-step-dot" id="sdot-3">3</div>
+        <div class="gs-step-line" id="sline-3"></div>
+        <div class="gs-step-dot" id="sdot-4">4</div>
+      </div>
+    </div>
+
+    <!-- Pasos -->
+    <div id="gs-wizard-body" style="padding:18px 20px 20px">
+
+      <!-- PASO 1 -->
+      <div id="gs-paso-1">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Paso 1 — Crear la hoja</div>
+        <div style="font-size:13px;color:var(--texto-2);margin-bottom:14px">Necesitas una hoja de Google Sheets en blanco donde se guardarán todos los datos.</div>
+        <a href="https://sheets.new" target="_blank" class="btn btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px">
+          📊 Crear hoja nueva en Google Sheets
+        </a>
+        <div style="background:var(--verde-claro);border-radius:var(--radio-sm);padding:12px;font-size:13px;color:var(--verde-oscuro);line-height:1.7">
+          ✅ La hoja se abrirá en una nueva pestaña.<br>
+          ✅ Ponle un nombre descriptivo (ej: <strong>FacturaFácil Datos</strong>).<br>
+          ✅ No necesitas crear columnas — el sistema las crea solo.
+        </div>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="gsWizardStep(2)">Continuar →</button>
+      </div>
+
+      <!-- PASO 2 -->
+      <div id="gs-paso-2" style="display:none">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Paso 2 — Abrir Apps Script</div>
+        <div style="font-size:13px;color:var(--texto-2);margin-bottom:14px">Dentro de tu hoja de Google Sheets, abre el editor de scripts.</div>
+
+        <div style="counter-reset:paso-num">
+          <div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--verde);color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">1</div>
+            <div style="font-size:13px">En la hoja, haz clic en el menú <strong>Extensiones</strong> (barra superior)</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--verde);color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">2</div>
+            <div style="font-size:13px">Selecciona <strong>Apps Script</strong></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--verde);color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">3</div>
+            <div style="font-size:13px">Se abre una nueva ventana con el editor de código</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:0;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--verde);color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">4</div>
+            <div style="font-size:13px"><strong>Borra todo</strong> el código que aparece y pega el código del siguiente paso</div>
+          </div>
+        </div>
+
+        <div style="background:var(--amarillo-claro);border:1px solid #fcd34d;border-radius:var(--radio-sm);padding:10px 12px;font-size:12px;color:#92400e;margin-top:14px">
+          ⚠️ Es importante borrar el código existente (<code>function myFunction(){}</code>) antes de pegar el nuevo.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+          <button class="btn btn-secondary" onclick="gsWizardStep(1)">← Atrás</button>
+          <button class="btn btn-primary" onclick="gsWizardStep(3)">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- PASO 3 -->
+      <div id="gs-paso-3" style="display:none">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Paso 3 — Pegar el código</div>
+        <div style="font-size:13px;color:var(--texto-2);margin-bottom:12px">Copia este código y pégalo en el editor de Apps Script.</div>
+
+        <div style="position:relative;margin-bottom:12px">
+          <div id="gs-code-block" style="background:#0f172a;border-radius:var(--radio-sm);padding:14px 14px 14px 14px;font-size:10.5px;font-family:'DM Mono',monospace;color:#94d4c8;overflow-x:auto;line-height:1.75;white-space:pre;max-height:260px;overflow-y:auto">// =============================================
+// FacturaFácil — Google Apps Script v4.0
+// DATOS COMPARTIDOS ENTRE DISPOSITIVOS
+// Pega este código COMPLETO y reemplaza todo
+// =============================================
+
+// Nombre de la hoja donde se guarda el DB completo
+var HOJA_DB = "_FacturaFacilDB";
+
+// ── GET: Devuelve todos los datos (para cargar al abrir la app) ────────────
+function doGet(e) {
+  try {
+    var ss   = SpreadsheetApp.getActiveSpreadsheet();
+    var sh   = ss.getSheetByName(HOJA_DB);
+    if (!sh || sh.getLastRow() < 2) {
+      return resp({ ok: true, data: null, msg: "Sin datos guardados aún" });
+    }
+    var raw = sh.getRange(2, 1).getValue();
+    return resp({ ok: true, data: raw });
+  } catch(err) {
+    return resp({ ok: false, msg: err.message });
+  }
+}
+
+function doPost(e) {
+  try {
+    var raw  = e.postData ? e.postData.contents : "{}";
+    var data = JSON.parse(raw);
+    var ss   = SpreadsheetApp.getActiveSpreadsheet();
+
+    // ── PING ──────────────────────────────────────────────────────────
+    if (data.accion === "ping") {
+      return resp({ ok: true, msg: "Conexión exitosa ✓ — v4.0" });
+    }
+
+    // ── GUARDAR DB COMPLETO (método principal) ────────────────────────
+    // Guarda todo el JSON de la app para compartir entre dispositivos
+    if (data.accion === "saveDB") {
+      var sh = getSheet(ss, HOJA_DB);
+      sh.clearContents();
+      sh.getRange(1,1).setValue("timestamp");
+      sh.getRange(1,2).setValue("data");
+      sh.getRange(2,1).setValue(new Date().toISOString());
+      sh.getRange(2,2).setValue(data.db);
+      sh.setColumnWidth(2, 600);
+      return resp({ ok: true, msg: "Datos guardados ✓" });
+    }
+
+    // ── SINCRONIZAR HOJAS LEGIBLES (tablas visuales en Sheets) ────────
+    if (data.accion === "syncAll") {
+      // Primero guarda el DB completo
+      var shDB = getSheet(ss, HOJA_DB);
+      shDB.clearContents();
+      shDB.getRange(1,1).setValue("timestamp");
+      shDB.getRange(1,2).setValue("data");
+      shDB.getRange(2,1).setValue(new Date().toISOString());
+      shDB.getRange(2,2).setValue(data.dbJson || "{}");
+      // Luego escribe las hojas legibles
+      var hojas = data.hojas;
+      for (var nombre in hojas) {
+        var info = hojas[nombre];
+        var sh   = getSheet(ss, nombre);
+        sh.clearContents();
+        var rows = [];
+        if (info.headers) rows.push(info.headers);
+        for (var i = 0; i < info.filas.length; i++) {
+          rows.push(info.filas[i].map(sanitize));
+        }
+        if (rows.length > 0) {
+          sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+        }
+        if (info.headers) {
+          sh.getRange(1,1,1,info.headers.length)
+            .setFontWeight("bold").setBackground("#1D9E75").setFontColor("white");
+        }
+      }
+      return resp({ ok: true, msg: "Sincronización completa ✓" });
+    }
+
+    // ── AGREGAR UNA FILA (sync en tiempo real) ────────────────────────
+    if (data.accion === "appendRow") {
+      var sh = getSheet(ss, data.hoja);
+      if (sh.getLastRow() === 0 && data.headers) sh.appendRow(data.headers);
+      sh.appendRow(data.fila.map(sanitize));
+      // También actualizar el DB completo si viene incluido
+      if (data.dbJson) {
+        var shDB2 = getSheet(ss, HOJA_DB);
+        if (shDB2.getLastRow() >= 2) {
+          shDB2.getRange(2,1).setValue(new Date().toISOString());
+          shDB2.getRange(2,2).setValue(data.dbJson);
+        }
+      }
+      return resp({ ok: true });
+    }
+
+    return resp({ ok: false, msg: "Acción no reconocida: " + data.accion });
+
+  } catch (err) {
+    return resp({ ok: false, msg: "Error: " + err.message });
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function getSheet(ss, nombre) {
+  return ss.getSheetByName(nombre) || ss.insertSheet(nombre);
+}
+function sanitize(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "string") return v.substring(0, 50000);
+  return v;
+}
+function resp(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+          <button onclick="copiarCodigoGS()" style="position:absolute;top:8px;right:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);color:white;border-radius:6px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:600" id="btn-copiar-gs">📋 Copiar código</button>
+        </div>
+
+        <div style="font-size:13px;color:var(--texto-2);margin-bottom:14px;line-height:1.7">
+          Después de pegar el código:<br>
+          <strong style="color:var(--texto)">1.</strong> Guarda con <strong>Ctrl + S</strong> (o &#x2318;+S en Mac)<br>
+          <strong style="color:var(--texto)">2.</strong> Haz clic en <strong>Implementar → Nueva implementación</strong><br>
+          <strong style="color:var(--texto)">3.</strong> Tipo: <strong>Aplicación web</strong><br>
+          <strong style="color:var(--texto)">4.</strong> Ejecutar como: <strong>Yo mismo (tu cuenta)</strong><br>
+          <strong style="color:var(--texto)">5.</strong> Quién tiene acceso: <strong>Cualquier persona</strong><br>
+          <strong style="color:var(--texto)">6.</strong> Clic en <strong>Implementar</strong> → autoriza permisos<br>
+          <strong style="color:var(--texto)">7.</strong> Copia la <strong>URL del Web App</strong> que aparece
+        </div>
+
+        <div style="background:var(--rojo-claro);border:1px solid #fca5a5;border-radius:var(--radio-sm);padding:10px 12px;font-size:12px;color:#991b1b;margin-bottom:14px">
+          🔴 <strong>Importante:</strong> Si modificas el script después, debes crear una <strong>nueva implementación</strong> (no "Gestionar implementaciones"). La URL cambia cada vez.
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn btn-secondary" onclick="gsWizardStep(2)">← Atrás</button>
+          <button class="btn btn-primary" onclick="gsWizardStep(4)">Ya tengo la URL →</button>
+        </div>
+      </div>
+
+      <!-- PASO 4 -->
+      <div id="gs-paso-4" style="display:none">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Paso 4 — Pegar la URL y probar</div>
+        <div style="font-size:13px;color:var(--texto-2);margin-bottom:14px">Pega aquí la URL del Web App que copiaste de Google Apps Script.</div>
+
+        <div class="field">
+          <label>URL del Web App *</label>
+          <input id="gs-wizard-url" type="url" placeholder="https://script.google.com/macros/s/AKfyc.../exec" style="font-size:12px;font-family:'DM Mono',monospace">
+        </div>
+
+        <!-- Indicador de validación -->
+        <div id="gs-url-validation" style="display:none;font-size:12px;padding:8px 12px;border-radius:var(--radio-sm);margin-bottom:12px"></div>
+
+        <button class="btn btn-primary" style="margin-bottom:10px" id="gs-wizard-test-btn" onclick="wizardProbarYGuardar()">
+          ⚡ Probar conexión y guardar
+        </button>
+
+        <div id="gs-wizard-result" style="display:none;padding:12px;border-radius:var(--radio-sm);font-size:13px;margin-bottom:12px"></div>
+
+        <div style="background:var(--verde-claro);border:1px solid #9FE1CB;border-radius:var(--radio-sm);padding:12px;font-size:12px;color:var(--verde-oscuro);line-height:1.7;margin-bottom:12px">
+          ☁️ <strong>Cómo funciona entre dispositivos:</strong><br>
+          Cada vez que abras la app en cualquier celular, tablet o laptop, se cargará automáticamente la versión más reciente de tus datos desde Google Sheets. Los cambios se guardan en la nube automáticamente.
+        </div>
+        <div style="background:var(--fondo);border-radius:var(--radio-sm);padding:10px 12px;font-size:12px;color:var(--texto-2);line-height:1.6;margin-bottom:14px">
+          💡 La URL tiene este formato:<br>
+          <code style="font-size:10px;background:white;padding:2px 6px;border-radius:4px;display:block;margin-top:4px;overflow-wrap:break-word">https://script.google.com/macros/s/XXXXXXX/exec</code>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn btn-secondary" onclick="gsWizardStep(3)">← Atrás</button>
+          <button class="btn btn-primary" id="gs-wizard-finish" style="display:none" onclick="closeModal('modal-gs-wizard');sincronizarTodoGS()">✅ Sincronizar ahora</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Ayuda Google Sheets (legacy, mantenido por compatibilidad) -->
+<div class="modal-overlay" id="modal-gs-ayuda">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="modal-title" style="margin:0">Instrucciones Google Sheets</div>
+      <button class="modal-close" onclick="closeModal('modal-gs-ayuda')">&#x2715;</button>
+    </div>
+    <p style="font-size:13px;color:var(--texto-2);margin-bottom:14px">Para una guía completa paso a paso usa el asistente:</p>
+    <button class="btn btn-primary" onclick="closeModal('modal-gs-ayuda');showModal('modal-gs-wizard')">Abrir asistente →</button>
+  </div>
+</div>
+
+<!-- MODAL: Ayuda general -->
+<div class="modal-overlay" id="modal-ayuda">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="modal-title" style="margin:0">Cómo usar FacturaFácil</div>
+      <button class="modal-close" onclick="closeModal('modal-ayuda')">✕</button>
+    </div>
+    <div style="font-size:13px;color:var(--texto-2);line-height:1.8">
+      <p style="margin-bottom:10px"><strong style="color:var(--texto)">1. Configura tu empresa</strong><br>Ve a Config y llena los datos de tu negocio primero.</p>
+      <p style="margin-bottom:10px"><strong style="color:var(--texto)">2. Carga tus productos</strong><br>En Inventario → Importar, sube un CSV o escribe los datos directamente.</p>
+      <p style="margin-bottom:10px"><strong style="color:var(--texto)">3. Registra clientes</strong><br>En Clientes → Nuevo, llena los datos y georreferencia la ubicación.</p>
+      <p style="margin-bottom:10px"><strong style="color:var(--texto)">4. Crea facturas</strong><br>En Facturar, selecciona cliente, agrega productos y presiona Imprimir.</p>
+      <p><strong style="color:var(--texto)">5. Sincroniza con Google Sheets</strong><br>En Config → Google Sheets, sigue las instrucciones para conectar tu hoja.</p>
+    </div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="closeModal('modal-ayuda')">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL: Ver factura -->
+<div class="modal-overlay" id="modal-ver-factura">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="modal-title" style="margin:0">Factura</div>
+      <button class="modal-close" onclick="closeModal('modal-ver-factura')">✕</button>
+    </div>
+    <div class="tabs" style="margin-bottom:14px">
+      <button class="tab active" onclick="switchTabModal(this,'mv-normal')">Vista normal</button>
+      <button class="tab" onclick="switchTabModal(this,'mv-ticket')">🖨 Ticket 58mm</button>
+    </div>
+    <div id="mv-normal">
+      <div id="modal-factura-content"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+        <button class="btn btn-secondary" onclick="compartirWhatsApp()">WhatsApp</button>
+        <button class="btn btn-primary" onclick="window.print()">Imprimir</button>
+      </div>
+    </div>
+    <div id="mv-ticket" style="display:none">
+      <div id="bt-status-bar" class="bt-status desconectado">
+        <div class="bt-dot"></div>
+        <div style="flex:1"><div id="bt-status-txt" style="font-weight:500">Impresora desconectada</div><div id="bt-status-sub" style="font-size:11px;margin-top:1px">ASC38 58mm no vinculada</div></div>
+        <button class="btn btn-sm btn-secondary no-print" id="bt-btn-conectar" onclick="conectarBluetooth()" style="width:auto;padding:6px 12px;font-size:12px">Conectar</button>
+      </div>
+      <div class="ticket-wrap">
+        <div class="ticket-58" id="ticket-preview"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn btn-secondary" onclick="imprimirTicketNavegador()">🖨 Imprimir</button>
+        <button class="btn btn-primary" id="btn-imprimir-bt" onclick="imprimirBluetooth()" disabled style="opacity:.5">📶 BT Imprimir</button>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--texto-2);text-align:center">
+        Web Bluetooth funciona en Chrome/Android. Para iOS usa la app PrinterOn o imprime por WiFi.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== ESTADO =====
+let DB = {
+  clientes: [], productos: [], facturas: [], movimientos: [],
+  config: { empresa:'Mi Negocio', nit:'', tel:'', email:'', dir:'Cali, Colombia', iva:19, prefijo:'F-', gsUrl:'', gsScript:'' },
+  seq: { facturas:1 }
+};
+let facturaActual = { items:[], clienteId:null };
+let facturaViendoId = null;
+
+// ===== STORAGE =====
+// ── Storage local ─────────────────────────────────────────────────────────
+function save(){
+  try{
+    localStorage.setItem('ff_db', JSON.stringify(DB));
+  }catch(e){}
+  // Auto-guardar en nube si está configurado y el toggle está on
+  const tog = document.getElementById('tog-autosync');
+  if(DB.config.gsScript && tog && tog.classList.contains('on')){
+    cloudSaveDB().catch(()=>{});
+  }
+}
+
+function load(){
+  try{
+    const d = localStorage.getItem('ff_db');
+    if(d){
+      DB = {...DB, ...JSON.parse(d)};
+      DB.seq = DB.seq||{facturas:1};
+      DB.vendedores = DB.vendedores||[];
+      DB.ventasVendedor = DB.ventasVendedor||[];
+      DB.movimientos = DB.movimientos||[];
+    DB.recordatorios = DB.recordatorios||[];
+    DB.plantillasMsj = DB.plantillasMsj||{};
+    }
+  }catch(e){}
+}
+
+// ===== UTILS =====
+function cop(n){ return 'COP '+n.toLocaleString('es-CO',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function hoy(){ return new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'}); }
+function hoyISO(){ return new Date().toISOString().split('T')[0]; }
+function initials(s){ return s.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function toast(msg, dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+// ===== NAV =====
+function go(id, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='inicio') renderInicio();
+  if(id==='clientes') renderClientes();
+  if(id==='inventario'){ renderProductos(); renderMovimientos(); populateMovProductos(); }
+  if(id==='facturar'){ renderFacturarClientes(); renderHistorial(); actualizarFechaFactura(); }
+  if(id==='config'){ cargarConfig(); actualizarContadoresGS(); }
+  if(id==='recordatorios'){ renderRecordatorios(); cargarFormRec(); cargarPlantillasUI(); }
+  if(id==='vendedores'){ if(!DB.vendedores) DB.vendedores=[]; renderVendedores(); renderVentasVendedorModal(); }
+}
+
+function switchTab(tab, targetId){
+  const sec = tab.closest('.section');
+  tab.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const allTabs = ['tc-lista','tc-nuevo','ti-prod','ti-nuevo','ti-cargar','ti-mov','tf-nueva','tf-historial','tv-lista','tv-nuevo','tv-ventas','tr-lista','tr-nuevo','tr-plantillas'];
+  allTabs.forEach(id=>{ const el=sec.querySelector('#'+id); if(el) el.style.display='none'; });
+  const el = sec.querySelector('#'+targetId);
+  if(el) el.style.display='block';
+  if(targetId==='tf-historial') renderHistorial();
+  if(targetId==='ti-mov'){ populateMovProductos(); renderMovimientos(); }
+}
+
+// ===== MODALES =====
+function showModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.addEventListener('click', e=>{ if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('open'); });
+
+// ===== INICIO =====
+function renderInicio(){
+  const mes = new Date().getMonth();
+  const factMes = DB.facturas.filter(f=>new Date(f.fecha).getMonth()===mes);
+  const totalMes = factMes.reduce((s,f)=>s+f.total,0);
+  document.getElementById('stats-box').innerHTML = `
+    <div class="stat stat-verde"><div class="stat-val">${cop(totalMes)}</div><div class="stat-lbl">Ventas del mes</div></div>
+    <div class="stat"><div class="stat-val">${factMes.length}</div><div class="stat-lbl">Facturas emitidas</div></div>
+    <div class="stat"><div class="stat-val">${DB.clientes.length}</div><div class="stat-lbl">Clientes</div></div>
+    <div class="stat"><div class="stat-val">${DB.productos.filter(p=>p.stock<=p.stockMin).length}</div><div class="stat-lbl">Stock bajo</div></div>`;
+  const recientes = [...DB.facturas].reverse().slice(0,5);
+  const el = document.getElementById('lista-recientes');
+  if(!recientes.length){ el.innerHTML='<div class="empty"><p>Sin facturas aún</p></div>'; return; }
+  el.innerHTML = recientes.map(f=>{
+    const cl = DB.clientes.find(c=>c.id===f.clienteId)||{establecimiento:'Sin cliente',nombre:''};
+    return `<div class="list-item" onclick="verFactura('${f.id}')">
+      <div class="avatar">${initials(cl.establecimiento||'??')}</div>
+      <div class="list-info"><div class="list-name">${cl.establecimiento}</div><div class="list-sub">${f.fecha} · #${f.numero}</div></div>
+      <span class="badge badge-green">${cop(f.total)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===== CLIENTES =====
+let editandoClienteId = null;
+
+function guardarCliente(){
+  const est = document.getElementById('c-establecimiento').value.trim();
+  const nom = document.getElementById('c-nombre').value.trim();
+  if(!est||!nom){ toast('Completa los campos obligatorios'); return; }
+  const datos = {
+    establecimiento: est, nombre: nom,
+    apellidos:      document.getElementById('c-apellidos').value.trim(),
+    identificacion: document.getElementById('c-id').value.trim(),
+    phone:          document.getElementById('c-phone').value.trim(),
+    email:          document.getElementById('c-email').value.trim(),
+    direccion:      document.getElementById('c-dir').value.trim(),
+    lat:            document.getElementById('c-lat').value,
+    lng:            document.getElementById('c-lng').value,
+    notas:          document.getElementById('c-notas').value.trim(),
+  };
+  if(editandoClienteId){
+    const idx = DB.clientes.findIndex(x=>x.id===editandoClienteId);
+    if(idx>=0) DB.clientes[idx] = {...DB.clientes[idx], ...datos};
+    save(); toast('Cliente actualizado ✓');
+  } else {
+    const cl = { id:uid(), ...datos, fecha:hoyISO() };
+    DB.clientes.push(cl); save();
+    syncGS('Clientes',[cl.id,cl.establecimiento,cl.nombre+' '+cl.apellidos,cl.identificacion||'',cl.phone||'',cl.email||'',cl.direccion||'',cl.lat||'',cl.lng||'',cl.fecha],['ID','Establecimiento','Nombre','Identificacion','Telefono','Email','Direccion','Lat','Lng','Fecha']);
+    toast('Cliente guardado ✓');
+  }
+  limpiarFormCliente(); renderClientes();
+  const tabLista = document.querySelector('#sec-clientes .tabs .tab');
+  if(tabLista) switchTab(tabLista,'tc-lista');
+}
+
+function limpiarFormCliente(){
+  ['c-establecimiento','c-nombre','c-apellidos','c-id','c-phone','c-email','c-dir','c-notas'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('c-lat').value=''; document.getElementById('c-lng').value='';
+  document.getElementById('geo-label').textContent='Tocar para detectar ubicación GPS';
+  const t=document.getElementById('c-form-title'), b=document.getElementById('c-save-btn'), x=document.getElementById('c-cancel-btn');
+  if(t) t.textContent='Registrar cliente'; if(b) b.textContent='Guardar cliente'; if(x) x.style.display='none';
+  editandoClienteId=null;
+}
+
+function cancelarEdicionCliente(){
+  limpiarFormCliente();
+  const tabLista=document.querySelector('#sec-clientes .tabs .tab');
+  if(tabLista) switchTab(tabLista,'tc-lista');
+}
+
+function editarCliente(id){
+  const cl=DB.clientes.find(x=>x.id===id); if(!cl) return;
+  editandoClienteId=id;
+  document.getElementById('c-establecimiento').value=cl.establecimiento||'';
+  document.getElementById('c-nombre').value=cl.nombre||'';
+  document.getElementById('c-apellidos').value=cl.apellidos||'';
+  document.getElementById('c-id').value=cl.identificacion||'';
+  document.getElementById('c-phone').value=cl.phone||'';
+  document.getElementById('c-email').value=cl.email||'';
+  document.getElementById('c-dir').value=cl.direccion||'';
+  document.getElementById('c-notas').value=cl.notas||'';
+  document.getElementById('c-lat').value=cl.lat||'';
+  document.getElementById('c-lng').value=cl.lng||'';
+  if(cl.lat&&cl.lng) document.getElementById('geo-label').textContent='📍 '+parseFloat(cl.lat).toFixed(4)+', '+parseFloat(cl.lng).toFixed(4);
+  const t=document.getElementById('c-form-title'), b=document.getElementById('c-save-btn'), x=document.getElementById('c-cancel-btn');
+  if(t) t.textContent='✏️ Editar cliente'; if(b) b.textContent='Actualizar cliente'; if(x) x.style.display='block';
+  const tabs=document.querySelectorAll('#sec-clientes .tabs .tab');
+  if(tabs[1]) switchTab(tabs[1],'tc-nuevo');
+  window.scrollTo(0,0);
+}
+
+function renderClientes(filtro=''){
+  const lista=DB.clientes.filter(c=>!filtro||c.establecimiento.toLowerCase().includes(filtro)||c.nombre.toLowerCase().includes(filtro));
+  const el=document.getElementById('clientes-lista');
+  if(!lista.length){ el.innerHTML='<div class="empty"><p>'+(filtro?'Sin resultados':'Sin clientes registrados')+'</p></div>'; return; }
+  el.innerHTML=lista.map(c=>`
+    <div class="list-item" style="padding-right:4px">
+      <div class="avatar">${initials(c.establecimiento||'??')}</div>
+      <div class="list-info" style="cursor:pointer" onclick="editarCliente('${c.id}')">
+        <div class="list-name">${c.establecimiento}</div>
+        <div class="list-sub">${c.nombre} ${c.apellidos} · ${c.phone||c.email||'Sin contacto'}</div>
+        ${c.lat&&c.lng?`<div style="font-size:10px;color:var(--verde-oscuro);margin-top:1px">📍 ${parseFloat(c.lat).toFixed(4)}, ${parseFloat(c.lng).toFixed(4)}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+        <button style="padding:5px 10px;font-size:11px;background:var(--verde-claro);color:var(--verde-oscuro);border:1px solid #9FE1CB;border-radius:20px;cursor:pointer;font-family:inherit" onclick="editarCliente('${c.id}')">✏️ Editar</button>
+        <button style="padding:5px 10px;font-size:11px;background:var(--rojo-claro);color:var(--rojo);border:1px solid #fca5a5;border-radius:20px;cursor:pointer;font-family:inherit" onclick="if(confirm('¿Eliminar '+${JSON.stringify(c.establecimiento)}+'?')){ DB.clientes=DB.clientes.filter(x=>x.id!='${c.id}'); save(); renderClientes(); toast('Cliente eliminado'); }">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function filtrarClientes(v){ renderClientes(v.toLowerCase()); }
+
+function geolocate(){
+  if(!navigator.geolocation){ toast('GPS no disponible en este dispositivo'); return; }
+  document.getElementById('geo-label').textContent='Detectando ubicación...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById('c-lat').value = pos.coords.latitude.toFixed(6);
+    document.getElementById('c-lng').value = pos.coords.longitude.toFixed(6);
+    document.getElementById('geo-label').textContent = `📍 ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+    toast('Ubicación detectada ✓');
+  }, ()=>{ document.getElementById('geo-label').textContent='Error al detectar. Intenta de nuevo.'; toast('No se pudo obtener la ubicación'); });
+}
+
+// ===== PRODUCTOS =====
+let editandoProductoId = null;
+
+function guardarProducto(){
+  const nom=document.getElementById('p-nombre').value.trim();
+  const precio=parseFloat(document.getElementById('p-precio').value)||0;
+  if(!nom||!precio){ toast('Nombre y precio son obligatorios'); return; }
+  const imgEl=document.getElementById('prod-img-preview');
+  const datos={
+    nombre: nom,
+    codigo: document.getElementById('p-codigo').value.trim(),
+    precio, stock: parseInt(document.getElementById('p-stock').value)||0,
+    stockMin: parseInt(document.getElementById('p-stock-min').value)||5,
+    categoria: document.getElementById('p-categoria').value.trim(),
+    imagen: (imgEl&&imgEl.style.display!=='none') ? imgEl.src : '',
+  };
+  if(editandoProductoId){
+    const idx=DB.productos.findIndex(x=>x.id===editandoProductoId);
+    if(idx>=0) DB.productos[idx]={...DB.productos[idx], ...datos};
+    save(); toast('Producto actualizado ✓');
+  } else {
+    const p={id:uid(),...datos,fecha:hoyISO()};
+    DB.productos.push(p); save();
+    syncGS('Productos',[p.id,p.nombre,p.codigo||'',p.precio,p.stock,p.stockMin,p.categoria||'',p.fecha],['ID','Nombre','Codigo','Precio','Stock','StockMin','Categoria','Fecha']);
+    toast('Producto guardado ✓');
+  }
+  limpiarFormProducto(); renderProductos();
+  const tabLista=document.querySelector('#sec-inventario .tabs .tab');
+  if(tabLista) switchTab(tabLista,'ti-prod');
+}
+
+function limpiarFormProducto(){
+  ['p-nombre','p-codigo','p-precio','p-stock','p-stock-min','p-categoria'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  eliminarImgProd();
+  const t=document.getElementById('p-form-title'), b=document.getElementById('p-save-btn'), x=document.getElementById('p-cancel-btn');
+  if(t) t.textContent='Nuevo producto'; if(b) b.textContent='Guardar producto'; if(x) x.style.display='none';
+  editandoProductoId=null;
+}
+
+function cancelarEdicionProducto(){
+  limpiarFormProducto();
+  const tabLista=document.querySelector('#sec-inventario .tabs .tab');
+  if(tabLista) switchTab(tabLista,'ti-prod');
+}
+
+function editarProducto(id){
+  closeModal('modal-prod-detalle');
+  const p=DB.productos.find(x=>x.id===id); if(!p) return;
+  editandoProductoId=id;
+  document.getElementById('p-nombre').value=p.nombre||'';
+  document.getElementById('p-codigo').value=p.codigo||'';
+  document.getElementById('p-precio').value=p.precio||'';
+  document.getElementById('p-stock').value=p.stock??'';
+  document.getElementById('p-stock-min').value=p.stockMin||'';
+  document.getElementById('p-categoria').value=p.categoria||'';
+  const imgEl=document.getElementById('prod-img-preview'), ph=document.getElementById('prod-img-placeholder'), box=document.getElementById('prod-img-box');
+  if(p.imagen){ imgEl.src=p.imagen; imgEl.style.display='block'; if(ph) ph.style.display='none'; if(box) box.classList.add('has-img'); }
+  else eliminarImgProd();
+  const t=document.getElementById('p-form-title'), b=document.getElementById('p-save-btn'), x=document.getElementById('p-cancel-btn');
+  if(t) t.textContent='✏️ Editar producto'; if(b) b.textContent='Actualizar producto'; if(x) x.style.display='block';
+  const tabs=document.querySelectorAll('#sec-inventario .tabs .tab');
+  if(tabs[1]) switchTab(tabs[1],'ti-nuevo');
+  window.scrollTo(0,0);
+}
+
+function renderProductos(filtro=''){
+  const lista = DB.productos.filter(p=>!filtro||p.nombre.toLowerCase().includes(filtro)||(p.codigo||'').toLowerCase().includes(filtro));
+  const el = document.getElementById('productos-lista');
+  if(!lista.length){ el.innerHTML='<div class="empty"><p>'+(filtro?'Sin resultados':'Sin productos. Agrega o importa uno.')+'</p></div>'; return; }
+  el.innerHTML = lista.map(p=>{
+    const badge = p.stock<=0?'badge-red':(p.stock<=p.stockMin?'badge-yellow':'badge-green');
+    const thumb = p.imagen
+      ? `<img src="${p.imagen}" class="prod-thumb" alt="">`
+      : `<div class="prod-thumb-placeholder"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="opacity:.4"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>`;
+    return `<div class="prod-row" style="cursor:pointer">
+      <div onclick="mostrarDetalleProd('${p.id}')" style="display:contents">
+        ${thumb}
+        <div style="flex:1;min-width:0" onclick="mostrarDetalleProd('${p.id}')">
+          <div class="prod-name">${p.nombre}</div>
+          <div class="prod-detail">${p.codigo||'Sin código'} · ${p.categoria||'General'}</div>
+        </div>
+      </div>
+      <span class="badge ${badge}">${p.stock} u.</span>
+      <div class="prod-price">${cop(p.precio)}</div>
+      <button style="padding:4px 8px;font-size:11px;background:var(--verde-claro);color:var(--verde-oscuro);border:1px solid #9FE1CB;border-radius:20px;cursor:pointer;font-family:inherit;flex-shrink:0" onclick="editarProducto('${p.id}')">✏️</button>
+    </div>`;
+  }).join('');
+}
+
+function mostrarDetalleProd(id){
+  const p = DB.productos.find(x=>x.id===id); if(!p) return;
+  const badge = p.stock<=0?'badge-red':(p.stock<=p.stockMin?'badge-yellow':'badge-green');
+  document.getElementById('modal-prod-detalle-content').innerHTML = `
+    <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:16px">
+      ${p.imagen?`<img src="${p.imagen}" style="width:80px;height:80px;object-fit:cover;border-radius:var(--radio-sm);border:1px solid var(--borde);flex-shrink:0" alt="">`:
+      `<div style="width:80px;height:80px;border-radius:var(--radio-sm);background:var(--verde-claro);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" style="opacity:.3"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>`}
+      <div>
+        <div style="font-size:17px;font-weight:700;margin-bottom:4px">${p.nombre}</div>
+        <div style="font-size:13px;color:var(--texto-2)">${p.codigo||''} · ${p.categoria||'General'}</div>
+        <div style="font-size:18px;font-weight:700;color:var(--verde-oscuro);margin-top:6px">${cop(p.precio)}</div>
+      </div>
+    </div>
+    <div class="stats" style="margin-bottom:0">
+      <div class="stat"><div class="stat-val"><span class="badge ${badge}" style="font-size:14px">${p.stock}</span></div><div class="stat-lbl">Stock actual</div></div>
+      <div class="stat"><div class="stat-val">${p.stockMin||0}</div><div class="stat-lbl">Stock mínimo</div></div>
+    </div>`;
+  prodViendoId = id;
+  showModal('modal-prod-detalle');
+}
+
+function filtrarProductos(v){ renderProductos(v.toLowerCase()); }
+
+function importarCSV(e){
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => procesarCSV(ev.target.result);
+  reader.readAsText(f, 'UTF-8');
+}
+
+function importarCSVTexto(){
+  const txt = document.getElementById('csv-paste').value.trim();
+  if(!txt){ toast('Pega datos CSV primero'); return; }
+  procesarCSV(txt);
+}
+
+function procesarCSV(txt){
+  const lines = txt.trim().split('\n');
+  const header = lines[0].toLowerCase().split(',').map(h=>h.trim().replace(/"/g,''));
+  let count = 0;
+  for(let i=1;i<lines.length;i++){
+    const vals = lines[i].split(',').map(v=>v.trim().replace(/"/g,''));
+    if(!vals[0]) continue;
+    const idx = k => header.indexOf(k);
+    const get = (k,def='') => idx(k)>=0?vals[idx(k)]||def:def;
+    DB.productos.push({ id:uid(), nombre:get('nombre'), codigo:get('codigo')||get('código'), precio:parseFloat(get('precio'))||0, stock:parseInt(get('stock'))||0, stockMin:parseInt(get('stock_min','5'))||5, categoria:get('categoria'), fecha:hoyISO() });
+    count++;
+  }
+  save(); renderProductos();
+  toast(`${count} productos importados ✓`);
+  document.getElementById('csv-paste').value='';
+}
+
+function descargarPlantilla(){
+  const csv = 'nombre,precio,stock,codigo,categoria\nArroz Diana 1kg,3200,100,ARR-001,Alimentos\nAceite Girasol 1L,12500,50,ACE-001,Alimentos';
+  const a = document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='plantilla_productos.csv'; a.click();
+}
+
+// ===== MOVIMIENTOS =====
+function populateMovProductos(){
+  const sel = document.getElementById('mov-producto');
+  sel.innerHTML = DB.productos.map(p=>`<option value="${p.id}">${p.nombre} (${p.stock} u.)</option>`).join('');
+  document.getElementById('mov-fecha').value = hoyISO();
+}
+
+function registrarMovimiento(){
+  const tipo = document.getElementById('mov-tipo').value;
+  const prodId = document.getElementById('mov-producto').value;
+  const qty = parseInt(document.getElementById('mov-qty').value)||0;
+  if(!prodId||!qty){ toast('Selecciona producto y cantidad'); return; }
+  const prod = DB.productos.find(p=>p.id===prodId);
+  if(!prod){ toast('Producto no encontrado'); return; }
+  if(tipo==='salida'&&prod.stock<qty){ toast('Stock insuficiente'); return; }
+  prod.stock += tipo==='entrada'?qty:-qty;
+  DB.movimientos.push({ id:uid(), tipo, prodId, prodNombre:prod.nombre, qty, fecha:document.getElementById('mov-fecha').value, notas:document.getElementById('mov-notas').value.trim() });
+  save(); renderMovimientos(); populateMovProductos();
+  document.getElementById('mov-qty').value=''; document.getElementById('mov-notas').value='';
+  toast('Movimiento registrado ✓');
+}
+
+function renderMovimientos(){
+  const el = document.getElementById('movimientos-lista');
+  const lista = [...DB.movimientos].reverse().slice(0,10);
+  if(!lista.length){ el.innerHTML='<div class="empty"><p>Sin movimientos</p></div>'; return; }
+  el.innerHTML = lista.map(m=>`
+    <div class="prod-row">
+      <div style="flex:1"><div class="prod-name">${m.prodNombre}</div><div class="prod-detail">${m.fecha} · ${m.notas||''}</div></div>
+      <span class="badge ${m.tipo==='entrada'?'badge-green':'badge-yellow'}">${m.tipo==='entrada'?'+':'-'}${m.qty}</span>
+    </div>`).join('');
+}
+
+// ===== FACTURAR =====
+function actualizarFechaFactura(){
+  document.getElementById('f-fecha').textContent = hoy();
+  document.getElementById('f-num').textContent = 'Factura #'+String(DB.seq.facturas).padStart(3,'0');
+
+}
+
+function renderFacturarClientes(){
+  const sel = document.getElementById('f-cliente');
+  sel.innerHTML = '<option value="">— Seleccionar cliente —</option>' + DB.clientes.map(c=>`<option value="${c.id}">${c.establecimiento} — ${c.nombre} ${c.apellidos}</option>`).join('');
+  const selV = document.getElementById('f-vendedor');
+  if(selV){
+    selV.innerHTML = '<option value="">— Sin vendedor asignado —</option>'
+      + (DB.vendedores||[]).map(v=>`<option value="${v.id}">${v.nombre} ${v.apellidos}${v.zona?' · '+v.zona:''}${v.comision?' ('+v.comision+'%)':''}</option>`).join('');
+  }
+}
+
+function seleccionarCliente(id){
+  facturaActual.clienteId = id;
+  const info = document.getElementById('f-cliente-info');
+  if(!id){ info.style.display='none'; return; }
+  const cl = DB.clientes.find(c=>c.id===id);
+  if(cl){ info.style.display='block'; info.textContent = `${cl.nombre} ${cl.apellidos} · ${cl.identificacion||''} · ${cl.phone||''} · ${cl.direccion||''}`; }
+}
+
+function seleccionarVendedorFactura(id){
+  facturaActual.vendedorId = id || null;
+  const info=document.getElementById('f-vendedor-info');
+  const badge=document.getElementById('f-vendedor-comision');
+  const comRow=document.getElementById('f-comision-row');
+  if(!id){
+    if(info) info.style.display='none';
+    if(badge) badge.textContent='';
+    if(comRow) comRow.style.display='none';
+    recalcularTotales(); return;
+  }
+  const v=(DB.vendedores||[]).find(x=>x.id===id);
+  if(v&&info){ info.style.display='block'; info.innerHTML=`<strong>${v.nombre} ${v.apellidos}</strong> · ${v.zona||'Sin zona'} · Comision: <strong>${v.comision||0}%</strong>${v.tel?' · '+v.tel:''}`; }
+  if(badge) badge.textContent=v&&v.comision?v.comision+'% comision':'';
+  recalcularTotales();
+}
+
+function nuevaFactura(){
+  facturaActual = { items:[], clienteId:null, vendedorId:null };
+  document.getElementById('f-cliente').value='';
+  document.getElementById('f-cliente-info').style.display='none';
+  const fv=document.getElementById('f-vendedor'); if(fv) fv.value='';
+  const fvi=document.getElementById('f-vendedor-info'); if(fvi) fvi.style.display='none';
+  const fvc=document.getElementById('f-vendedor-comision'); if(fvc) fvc.textContent='';
+  const fcr=document.getElementById('f-comision-row'); if(fcr) fcr.style.display='none';
+  document.getElementById('f-notas').value='';
+  renderItemsFactura();
+}
+
+function filtrarModalProductos(v){
+  renderModalProductos(v.toLowerCase());
+}
+
+function showModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-agregar-prod'){ document.getElementById('modal-search-prod').value=''; renderModalProductos(''); }
+  if(id==='modal-agregar-prod-vv'){ document.getElementById('modal-search-prod-vv').value=''; filtrarModalProductosVV(''); }
+}
+
+function renderModalProductos(filtro){
+  const lista = DB.productos.filter(p=>!filtro||p.nombre.toLowerCase().includes(filtro)||(p.codigo||'').toLowerCase().includes(filtro));
+  const el = document.getElementById('modal-prod-lista');
+  if(!lista.length){ el.innerHTML='<div class="empty"><p>Sin productos</p></div>'; return; }
+  el.innerHTML = lista.map(p=>{
+    const thumb = p.imagen
+      ? `<img src="${p.imagen}" style="width:36px;height:36px;object-fit:cover;border-radius:var(--radio-sm);border:1px solid var(--borde);flex-shrink:0" alt="">`
+      : `<div style="width:36px;height:36px;border-radius:var(--radio-sm);background:var(--verde-claro);flex-shrink:0;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="opacity:.4"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>`;
+    return `<div class="prod-row" style="cursor:pointer" onclick="agregarItemFactura('${p.id}')">
+      ${thumb}
+      <div style="flex:1;min-width:0"><div class="prod-name">${p.nombre}</div><div class="prod-detail">${p.codigo||''} · Stock: ${p.stock}</div></div>
+      <div class="prod-price">${cop(p.precio)}</div>
+    </div>`;
+  }).join('');
+}
+
+function agregarItemFactura(prodId){
+  const prod = DB.productos.find(p=>p.id===prodId); if(!prod) return;
+  const exist = facturaActual.items.find(i=>i.prodId===prodId);
+  if(exist){ exist.qty++; } else { facturaActual.items.push({ prodId, nombre:prod.nombre, precio:prod.precio, qty:1 }); }
+  renderItemsFactura(); closeModal('modal-agregar-prod');
+  toast(prod.nombre+' agregado');
+}
+
+function cambiarQtyItem(prodId, delta){
+  const item = facturaActual.items.find(i=>i.prodId===prodId); if(!item) return;
+  item.qty += delta;
+  if(item.qty<=0) facturaActual.items = facturaActual.items.filter(i=>i.prodId!==prodId);
+  renderItemsFactura();
+}
+
+function renderItemsFactura(){
+  const el = document.getElementById('f-items');
+  if(!facturaActual.items.length){ el.innerHTML='<div style="text-align:center;padding:20px;color:var(--texto-2);font-size:13px">Sin productos aún</div>'; document.getElementById('f-totales').style.display='none'; return; }
+  el.innerHTML = facturaActual.items.map(i=>`
+    <div class="prod-row">
+      <div style="flex:1;min-width:0"><div class="prod-name">${i.nombre}</div><div class="prod-detail">${cop(i.precio)} c/u</div></div>
+      <div class="qty">
+        <button class="qty-btn" onclick="cambiarQtyItem('${i.prodId}',-1)">−</button>
+        <span class="qty-val">${i.qty}</span>
+        <button class="qty-btn" onclick="cambiarQtyItem('${i.prodId}',1)">+</button>
+      </div>
+      <div class="prod-price">${cop(i.precio*i.qty)}</div>
+    </div>`).join('');
+  recalcularTotales();
+}
+
+function recalcularTotales(){
+  const subtotal = facturaActual.items.reduce((s,i)=>s+i.precio*i.qty,0);
+  facturaActual.subtotal=subtotal; facturaActual.iva=0; facturaActual.ivaPct=0; facturaActual.total=subtotal;
+  document.getElementById('f-subtotal').textContent = cop(subtotal);
+  document.getElementById('f-total').textContent    = cop(subtotal);
+  document.getElementById('f-totales').style.display = 'block';
+  const comRow=document.getElementById('f-comision-row');
+  const comVal=document.getElementById('f-comision-val');
+  const comLabel=document.getElementById('f-comision-label');
+  const vId=facturaActual.vendedorId||(document.getElementById('f-vendedor')||{}).value;
+  const vend=vId?(DB.vendedores||[]).find(v=>v.id===vId):null;
+  if(vend&&vend.comision){
+    const monto=Math.round(subtotal*vend.comision/100);
+    facturaActual.comisionMonto=monto; facturaActual.comisionPct=vend.comision;
+    if(comRow)   comRow.style.display='flex';
+    if(comLabel) comLabel.textContent='Comision '+vend.nombre+' ('+vend.comision+'%)';
+    if(comVal)   comVal.textContent=cop(monto);
+  } else {
+    facturaActual.comisionMonto=0; facturaActual.comisionPct=0;
+    if(comRow) comRow.style.display='none';
+  }
+}
+
+function guardarFactura(){
+  if(!facturaActual.clienteId){ toast('Selecciona un cliente'); return; }
+  if(!facturaActual.items.length){ toast('Agrega al menos un producto'); return; }
+  recalcularTotales();
+  const f = {
+    id: uid(),
+    numero: DB.config.prefijo+String(DB.seq.facturas).padStart(3,'0'),
+    clienteId:     facturaActual.clienteId,
+    vendedorId:    facturaActual.vendedorId || document.getElementById('f-vendedor').value || null,
+    comisionPct:   facturaActual.comisionPct  || 0,
+    comisionMonto: facturaActual.comisionMonto || 0,
+    items: [...facturaActual.items],
+    subtotal: facturaActual.subtotal,
+    ivaPct: facturaActual.ivaPct,
+    iva: facturaActual.iva,
+    total: facturaActual.total,
+    pago: document.getElementById('f-pago').value,
+    notas: document.getElementById('f-notas').value,
+    fecha: hoyISO(),
+    estado: 'emitida'
+  };
+  // Descontar stock
+  f.items.forEach(item=>{
+    const p = DB.productos.find(pr=>pr.id===item.prodId);
+    if(p) p.stock = Math.max(0, p.stock-item.qty);
+  });
+  DB.facturas.push(f); DB.seq.facturas++;
+  save();
+  syncGS('Facturas', [f.id, f.numero, f.fecha, DB.clientes.find(c=>c.id===f.clienteId)?.establecimiento||'', f.subtotal, f.total, f.pago, f.estado], ['ID','Numero','Fecha','Cliente','Subtotal','Total','Pago','Estado']);
+  toast('Factura '+f.numero+' guardada ✓');
+  nuevaFactura();
+  actualizarFechaFactura();
+}
+
+function imprimirFactura(){
+  if(!facturaActual.clienteId){ toast('Selecciona un cliente'); return; }
+  if(!facturaActual.items.length){ toast('Agrega productos'); return; }
+  guardarFactura();
+  const fId = DB.facturas[DB.facturas.length-1];
+  verFactura(fId.id);
+}
+
+function verFactura(id){
+  const f = DB.facturas.find(x=>x.id===id); if(!f) return;
+  const cl = DB.clientes.find(c=>c.id===f.clienteId)||{establecimiento:'Cliente',nombre:'',apellidos:'',identificacion:'',direccion:''};
+  const cfg = DB.config;
+  document.getElementById('modal-factura-content').innerHTML = `
+    <div class="factura-preview" id="factura-print-area">
+      <div class="factura-head">
+        <div>
+          ${cfg.logo?`<img src="${cfg.logo}" class="factura-logo-img" alt="Logo" style="margin-bottom:6px;display:block">`:''}
+          <div class="factura-empresa">${cfg.empresa||'Mi Negocio'}</div>
+          <div style="font-size:11px;color:var(--texto-2)">${cfg.nit||''}<br>${cfg.dir||''}<br>${cfg.tel||''}</div>
+        </div>
+        <div class="factura-num"><div style="font-size:16px;font-weight:700;color:var(--verde)">${f.numero}</div><div>${f.fecha}</div><div style="margin-top:4px"><span class="badge badge-green">Emitida</span></div></div>
+      </div>
+      <div class="factura-divider"></div>
+      <div class="factura-cliente"><strong>${cl.establecimiento}</strong> ${cl.nombre} ${cl.apellidos}<br>${cl.identificacion||''} ${cl.direccion?'· '+cl.direccion:''}
+        ${(()=>{const vend=(DB.vendedores||[]).find(v=>v.id===f.vendedorId);return vend?'<br><span style="font-size:11px;color:var(--verde-oscuro);background:var(--verde-claro);padding:2px 8px;border-radius:20px;margin-top:4px;display:inline-block">\u{1F464} Vendedor: '+vend.nombre+' '+vend.apellidos+'</span>':'';})()} 
+      </div>
+      <table class="factura-table">
+        <thead><tr><th>Producto</th><th>Cant.</th><th>V. Unit.</th><th>Total</th></tr></thead>
+        <tbody>${f.items.map(i=>`<tr><td>${i.nombre}</td><td>${i.qty}</td><td>${cop(i.precio)}</td><td>${cop(i.precio*i.qty)}</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="factura-divider"></div>
+      <div style="text-align:right;font-size:13px">
+        <div style="color:var(--texto-2);margin-bottom:3px">Subtotal: <strong>${cop(f.subtotal)}</strong></div>
+        ${f.comisionMonto?'<div style="color:var(--texto-2);margin-bottom:3px;font-size:11px">Comision vendedor ('+f.comisionPct+'%): <strong>'+cop(f.comisionMonto)+'</strong></div>':''}
+        <div style="font-size:16px;font-weight:700;color:var(--verde)">TOTAL: ${cop(f.total)}</div>
+      </div>
+      ${f.notas?`<div style="margin-top:10px;font-size:12px;color:var(--texto-2);border-top:1px solid var(--borde);padding-top:8px">${f.notas}</div>`:''}
+      <div style="margin-top:14px;text-align:center;font-size:10px;color:var(--texto-2)">Forma de pago: ${f.pago} · Generado con FacturaFácil</div>
+    </div>`;
+  facturaViendoId = id;
+  showModal('modal-ver-factura');
+}
+
+function compartirWhatsApp(){
+  if(!facturaViendoId) return;
+  const f = DB.facturas.find(x=>x.id===facturaViendoId); if(!f) return;
+  const cl = DB.clientes.find(c=>c.id===f.clienteId)||{establecimiento:'',phone:''};
+  const texto = `*${DB.config.empresa||'Mi Negocio'}*\nFactura: ${f.numero}\nFecha: ${f.fecha}\nCliente: ${cl.establecimiento}\n\n${f.items.map(i=>`• ${i.nombre} x${i.qty} = ${cop(i.precio*i.qty)}`).join('\n')}\n\nSubtotal: ${cop(f.subtotal)}\n*TOTAL: ${cop(f.total)}*\nForma de pago: ${f.pago}`;
+  const phone = cl.phone?cl.phone.replace(/\D/g,''):'';
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(texto)}`,'_blank');
+}
+
+function renderHistorial(){
+  const el = document.getElementById('facturas-historial');
+  const lista = [...DB.facturas].reverse();
+  if(!lista.length){ el.innerHTML='<div class="empty"><p>Sin facturas guardadas</p></div>'; return; }
+  el.innerHTML = lista.map(f=>{
+    const cl = DB.clientes.find(c=>c.id===f.clienteId)||{establecimiento:'Sin cliente'};
+    const vendH=(DB.vendedores||[]).find(v=>v.id===f.vendedorId);
+    return `<div class="list-item" onclick="verFactura('${f.id}')">
+      <div class="avatar">${initials(cl.establecimiento||'??')}</div>
+      <div class="list-info"><div class="list-name">${f.numero} — ${cl.establecimiento}</div><div class="list-sub">${f.fecha} · ${f.pago}${vendH?' · \u{1F464} '+vendH.nombre:''}</div></div>
+      <span class="badge badge-green">${cop(f.total)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===== CONFIG =====
+function cargarConfig(){
+  const c = DB.config;
+  document.getElementById('cfg-empresa').value = c.empresa||'';
+  document.getElementById('cfg-nit').value = c.nit||'';
+  document.getElementById('cfg-tel').value = c.tel||'';
+  document.getElementById('cfg-email').value = c.email||'';
+  document.getElementById('cfg-dir').value = c.dir||'';
+
+  document.getElementById('cfg-prefijo').value = c.prefijo||'F-';
+  actualizarContadoresGS();
+  if(c.gsScript){ setCloudStatus('ok','Conectado'); actualizarEstadoGS('idle'); }
+  else { setCloudStatus('idle'); }
+  if(c.lastSync){ const lsEl=document.getElementById('gs-last-sync'); if(lsEl){ lsEl.style.display='block'; lsEl.textContent='Última sincronización: '+c.lastSync; } }
+  document.getElementById('cfg-gs-script').value = c.gsScript||'';
+  // Mostrar logo si existe
+  const logoImg = document.getElementById('logo-preview-img');
+  const logoBox = document.getElementById('logo-upload-box');
+  const logoPlaceholder = document.getElementById('logo-placeholder');
+  if(logoImg && c.logo){
+    logoImg.src = c.logo; logoImg.style.display='block';
+    if(logoPlaceholder) logoPlaceholder.style.display='none';
+    if(logoBox) logoBox.classList.add('has-img');
+  } else if(logoImg){
+    logoImg.style.display='none';
+    if(logoPlaceholder) logoPlaceholder.style.display='flex';
+    if(logoBox) logoBox.classList.remove('has-img');
+  }
+}
+
+function guardarConfig(){
+  DB.config = {
+    ...DB.config,
+    empresa: document.getElementById('cfg-empresa').value.trim(),
+    nit: document.getElementById('cfg-nit').value.trim(),
+    tel: document.getElementById('cfg-tel').value.trim(),
+    email: document.getElementById('cfg-email').value.trim(),
+    dir: document.getElementById('cfg-dir').value.trim(),
+    iva: 0,
+    prefijo: document.getElementById('cfg-prefijo').value.trim()||'F-',
+    gsUrl: '',
+    gsScript: document.getElementById('cfg-gs-script').value.trim()
+  };
+  save();
+  document.getElementById('empresa-nombre-header').textContent = DB.config.empresa||'Mi Negocio';
+// Restaurar logo si existe
+if(DB.config.logo){
+  const logoImg = document.getElementById('logo-preview-img');
+  const logoBox = document.getElementById('logo-upload-box');
+  const logoPh  = document.getElementById('logo-placeholder');
+  if(logoImg){ logoImg.src = DB.config.logo; logoImg.style.display='block'; }
+  if(logoPh)  logoPh.style.display = 'none';
+  if(logoBox) logoBox.classList.add('has-img');
+}
+if(DB.config.gsScript){ actualizarEstadoGS('idle'); }
+  setTimeout(checkAvisosHoy, 2500);
+  toast('Configuración guardada ✓');
+}
+
+function toggleSwitch(btn){ btn.classList.toggle('on'); }
+
+// ===== IMPRESORA BLUETOOTH ASC38 58mm =====
+let btDevice = null;
+let btCharacteristic = null;
+const BT_SERVICE = '000018f0-0000-1000-8000-00805f9b34fb';
+const BT_CHAR    = '00002af1-0000-1000-8000-00805f9b34fb';
+// ESC/POS commands
+const ESC=0x1B, GS=0x1D;
+const CMD = {
+  init:       [ESC,0x40],
+  alignLeft:  [ESC,0x61,0x00],
+  alignCenter:[ESC,0x61,0x01],
+  alignRight: [ESC,0x61,0x02],
+  bold:       [ESC,0x45,0x01],
+  boldOff:    [ESC,0x45,0x00],
+  doubleH:    [ESC,0x21,0x10],
+  normal:     [ESC,0x21,0x00],
+  small:      [ESC,0x21,0x01],
+  feed2:      [ESC,0x64,0x02],
+  feed4:      [ESC,0x64,0x04],
+  cut:        [GS,0x56,0x42,0x00],
+  linebreak:  [0x0A],
+};
+
+function setBtStatus(estado, txt, sub){
+  ['modal-ver-factura','sec-config'].forEach(()=>{});
+  const bars = [document.getElementById('bt-status-bar'), document.getElementById('cfg-bt-status')];
+  const txts = [document.getElementById('bt-status-txt'), document.getElementById('cfg-bt-txt')];
+  const subs = [document.getElementById('bt-status-sub'), document.getElementById('cfg-bt-sub')];
+  bars.forEach(b=>{ if(b){ b.className='bt-status '+estado; } });
+  txts.forEach(t=>{ if(t) t.textContent=txt; });
+  subs.forEach(s=>{ if(s) s.textContent=sub; });
+  const btn = document.getElementById('btn-imprimir-bt');
+  if(btn){ btn.disabled = estado!=='conectado'; btn.style.opacity = estado==='conectado'?'1':'0.5'; }
+}
+
+async function conectarBluetooth(){
+  if(!navigator.bluetooth){ toast('Web Bluetooth no disponible. Usa Chrome en Android.'); return; }
+  setBtStatus('buscando','Buscando ASC38...','Acerca la impresora al celular');
+  try{
+    btDevice = await navigator.bluetooth.requestDevice({
+      filters:[{namePrefix:'ASC'},{namePrefix:'Printer'},{namePrefix:'BT'},{namePrefix:'MPT'}],
+      optionalServices:[BT_SERVICE,'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
+    });
+    btDevice.addEventListener('gattserverdisconnected', ()=>{
+      setBtStatus('desconectado','Impresora desconectada','Reconecta para imprimir');
+      btCharacteristic=null;
+    });
+    const server = await btDevice.gatt.connect();
+    let service;
+    try{ service = await server.getPrimaryService(BT_SERVICE); }
+    catch(e){
+      const services = await server.getPrimaryServices();
+      service = services[0];
+    }
+    const chars = await service.getCharacteristics();
+    btCharacteristic = chars.find(c=>c.properties.write||c.properties.writeWithoutResponse)||chars[0];
+    setBtStatus('conectado','ASC38 conectada','Lista para imprimir · 58mm');
+    toast('Impresora conectada ✓');
+  }catch(e){
+    setBtStatus('desconectado','Sin conexión','Error: '+(e.message||'intenta de nuevo'));
+    if(e.name!=='NotFoundError') toast('Error al conectar: '+e.message);
+  }
+}
+
+async function conectarBluetoothConfig(){ await conectarBluetooth(); }
+
+async function enviarBytes(bytes){
+  if(!btCharacteristic) throw new Error('Impresora no conectada');
+  const CHUNK = 512;
+  for(let i=0;i<bytes.length;i+=CHUNK){
+    const chunk = bytes.slice(i,i+CHUNK);
+    if(btCharacteristic.properties.writeWithoutResponse)
+      await btCharacteristic.writeValueWithoutResponse(new Uint8Array(chunk));
+    else
+      await btCharacteristic.writeValue(new Uint8Array(chunk));
+    await new Promise(r=>setTimeout(r,30));
+  }
+}
+
+function textToBytes(str){
+  const out=[];
+  for(let i=0;i<str.length;i++){
+    const c=str.charCodeAt(i);
+    if(c<128) out.push(c);
+    else if(c<2048){ out.push(0xC0|(c>>6)); out.push(0x80|(c&0x3F)); }
+    else { out.push(0xE0|(c>>12)); out.push(0x80|((c>>6)&0x3F)); out.push(0x80|(c&0x3F)); }
+  }
+  return out;
+}
+
+function padRight(str,len){ return String(str).substring(0,len).padEnd(len,' '); }
+function padLeft(str,len){ return String(str).substring(0,len).padStart(len,' '); }
+
+function construirTicketESCPOS(f){
+  const cl = DB.clientes.find(c=>c.id===f.clienteId)||{establecimiento:'Cliente',nombre:'',apellidos:'',identificacion:'',direccion:''};
+  const cfg = DB.config;
+  const corte = document.getElementById('tog-corte')?.classList.contains('on');
+  const pie = document.getElementById('tog-pie')?.classList.contains('on');
+  const pieTxt = document.getElementById('cfg-pie')?.value || '¡Gracias por su compra!';
+  const W = 32; // caracteres en 58mm
+  let bytes = [...CMD.init];
+
+  // Encabezado empresa
+  bytes.push(...CMD.alignCenter,...CMD.bold,...CMD.doubleH);
+  bytes.push(...textToBytes((cfg.empresa||'MI NEGOCIO').toUpperCase().substring(0,16)+'\n'));
+  bytes.push(...CMD.normal,...CMD.boldOff);
+  if(cfg.nit) bytes.push(...textToBytes('NIT: '+cfg.nit+'\n'));
+  if(cfg.tel) bytes.push(...textToBytes('Tel: '+cfg.tel+'\n'));
+  if(cfg.dir) bytes.push(...textToBytes(cfg.dir.substring(0,32)+'\n'));
+
+  bytes.push(...CMD.alignLeft);
+  bytes.push(...textToBytes('='.repeat(W)+'\n'));
+
+  // Número y fecha
+  bytes.push(...CMD.bold);
+  bytes.push(...textToBytes(padRight('FACTURA: '+f.numero,W)+'\n'));
+  bytes.push(...CMD.boldOff);
+  bytes.push(...textToBytes('Fecha: '+f.fecha+'\n'));
+  bytes.push(...textToBytes('Pago:  '+f.pago+'\n'));
+  bytes.push(...textToBytes('-'.repeat(W)+'\n'));
+
+  // Cliente
+  bytes.push(...CMD.bold,...textToBytes('CLIENTE\n'),...CMD.boldOff);
+  bytes.push(...textToBytes((cl.establecimiento).substring(0,W)+'\n'));
+  const nomCl = (cl.nombre+' '+cl.apellidos).trim();
+  if(nomCl) bytes.push(...textToBytes(nomCl.substring(0,W)+'\n'));
+  if(cl.identificacion) bytes.push(...textToBytes('ID: '+cl.identificacion+'\n'));
+  bytes.push(...textToBytes('-'.repeat(W)+'\n'));
+
+  // Encabezado items
+  bytes.push(...CMD.bold);
+  bytes.push(...textToBytes(padRight('Producto',18)+padLeft('Cant',4)+padLeft('Total',10)+'\n'));
+  bytes.push(...CMD.boldOff);
+  bytes.push(...textToBytes('-'.repeat(W)+'\n'));
+
+  // Items
+  f.items.forEach(item=>{
+    const nombre = item.nombre.substring(0,18);
+    const linea1 = padRight(nombre,18)+padLeft(String(item.qty),4)+padLeft(fmtNum(item.precio*item.qty),10);
+    bytes.push(...textToBytes(linea1+'\n'));
+    bytes.push(...CMD.small,...textToBytes('  '+cop(item.precio)+' c/u\n'),...CMD.normal);
+  });
+
+  bytes.push(...textToBytes('='.repeat(W)+'\n'));
+
+  // Totales
+  bytes.push(...textToBytes(padRight('Subtotal:',22)+padLeft(fmtNum(f.subtotal),10)+'\n'));
+
+  bytes.push(...CMD.bold,...CMD.doubleH);
+  bytes.push(...textToBytes(padRight('TOTAL:',W/2)+padLeft(fmtNum(f.total),W/2)+'\n'));
+  bytes.push(...CMD.normal,...CMD.boldOff);
+  bytes.push(...textToBytes('='.repeat(W)+'\n'));
+
+  // Pie
+  bytes.push(...CMD.alignCenter);
+  if(pie && pieTxt) bytes.push(...textToBytes(pieTxt.substring(0,W)+'\n'));
+  bytes.push(...CMD.small,...textToBytes('FacturaFacil · '+hoyISO()+'\n'),...CMD.normal);
+  bytes.push(...CMD.feed4);
+  if(corte) bytes.push(...CMD.cut);
+
+  return bytes;
+}
+
+function fmtNum(n){ return n.toLocaleString('es-CO',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+
+async function imprimirBluetooth(){
+  if(!btCharacteristic){ toast('Conecta primero la impresora'); return; }
+  const f = DB.facturas.find(x=>x.id===facturaViendoId); if(!f) return;
+  try{
+    toast('Enviando a impresora...');
+    const bytes = construirTicketESCPOS(f);
+    await enviarBytes(bytes);
+    toast('Impreso correctamente ✓');
+  }catch(e){ toast('Error al imprimir: '+e.message); }
+}
+
+function imprimirTicketNavegador(){
+  const f = DB.facturas.find(x=>x.id===facturaViendoId); if(!f) return;
+  const html = generarHTMLTicket58(f);
+  const w = window.open('','_blank','width=300,height=600');
+  w.document.write(html); w.document.close();
+  w.onload = ()=>{ w.focus(); w.print(); };
+}
+
+function generarHTMLTicket58(f){
+  const cl = DB.clientes.find(c=>c.id===f.clienteId)||{establecimiento:'',nombre:'',apellidos:'',identificacion:'',direccion:''};
+  const cfg = DB.config;
+  const pie = document.getElementById('tog-pie')?.classList.contains('on');
+  const pieTxt = document.getElementById('cfg-pie')?.value||'¡Gracias por su compra!';
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<style>
+@page{size:58mm auto;margin:2mm 1mm}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Courier New',monospace;font-size:10px;color:#000;width:54mm}
+.c{text-align:center}.r{text-align:right}.b{font-weight:bold}
+.big{font-size:14px;font-weight:bold}
+.small{font-size:8px}
+.line{border-top:1px dashed #000;margin:4px 0}
+.row{display:flex;justify-content:space-between}
+.row .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:36mm}
+.row .p{text-align:right;min-width:16mm}
+</style></head><body>
+<div class="c b big">${(cfg.empresa||'MI NEGOCIO').toUpperCase()}</div>
+${cfg.nit?`<div class="c">NIT: ${cfg.nit}</div>`:''}
+${cfg.tel?`<div class="c">${cfg.tel}</div>`:''}
+${cfg.dir?`<div class="c">${cfg.dir}</div>`:''}
+<div class="line"></div>
+<div class="b">FACTURA: ${f.numero}</div>
+<div>Fecha: ${f.fecha}</div>
+<div>Pago:  ${f.pago}</div>
+<div class="line"></div>
+<div class="b">CLIENTE</div>
+<div>${cl.establecimiento}</div>
+${cl.nombre?`<div>${cl.nombre} ${cl.apellidos}</div>`:''}
+${cl.identificacion?`<div>ID: ${cl.identificacion}</div>`:''}
+<div class="line"></div>
+<div class="row b"><span class="n">Producto</span><span class="p">Cant  Total</span></div>
+<div class="line"></div>
+${f.items.map(i=>`<div class="row"><span class="n">${i.nombre}</span><span class="p">${i.qty}  ${fmtNum(i.precio*i.qty)}</span></div><div class="small r">${cop(i.precio)} c/u</div>`).join('')}
+<div class="line"></div>
+<div class="row"><span>Subtotal:</span><span>${fmtNum(f.subtotal)}</span></div>
+<div class="line"></div>
+<div class="row b big"><span>TOTAL:</span><span>${fmtNum(f.total)}</span></div>
+<div class="line"></div>
+${pie?`<div class="c">${pieTxt}</div>`:''}
+<div class="c small">FacturaFacil · ${hoyISO()}</div>
+<br><br><br>
+</body></html>`;
+}
+
+function renderTicketPreview(facturaId){
+  const f = DB.facturas.find(x=>x.id===facturaId); if(!f) return;
+  const cl = DB.clientes.find(c=>c.id===f.clienteId)||{establecimiento:'',nombre:'',apellidos:'',identificacion:''};
+  const cfg = DB.config;
+  const W=32;
+  const line = (t='')=>`<div>${t}</div>`;
+  const dashed = ()=>`<div>${'-'.repeat(W)}</div>`;
+  const equal = ()=>`<div>${'='.repeat(W)}</div>`;
+  const row=(a,b)=>`<div class="t-row"><span class="t-name">${a}</span><span class="t-amt">${b}</span></div>`;
+  let h='';
+  h+=`<div class="t-center t-logo">${(cfg.empresa||'MI NEGOCIO').toUpperCase()}</div>`;
+  if(cfg.nit) h+=`<div class="t-center">NIT: ${cfg.nit}</div>`;
+  if(cfg.tel) h+=`<div class="t-center">${cfg.tel}</div>`;
+  if(cfg.dir) h+=`<div class="t-center t-small">${cfg.dir}</div>`;
+  h+=equal();
+  h+=`<div class="t-bold">FACTURA: ${f.numero}</div>`;
+  h+=line('Fecha: '+f.fecha);
+  h+=line('Pago:  '+f.pago);
+  h+=dashed();
+  h+=`<div class="t-bold">CLIENTE</div>`;
+  h+=line(cl.establecimiento);
+  if(cl.nombre) h+=line(cl.nombre+' '+cl.apellidos);
+  if(cl.identificacion) h+=line('ID: '+cl.identificacion);
+  h+=dashed();
+  h+=row('<b>Producto</b>','<b>Cant  Total</b>');
+  h+=dashed();
+  f.items.forEach(i=>{
+    h+=row(i.nombre.substring(0,18), i.qty+'  '+fmtNum(i.precio*i.qty));
+    h+=`<div class="t-small" style="padding-left:4px">${cop(i.precio)} c/u</div>`;
+  });
+  h+=equal();
+  h+=row('Subtotal:', fmtNum(f.subtotal));
+  h+=equal();
+  h+=`<div class="t-row t-bold t-big"><span>TOTAL:</span><span>${fmtNum(f.total)}</span></div>`;
+  h+=equal();
+  const pie = document.getElementById('tog-pie')?.classList.contains('on');
+  const pieTxt = document.getElementById('cfg-pie')?.value||'';
+  if(pie && pieTxt) h+=`<div class="t-center">${pieTxt}</div>`;
+  h+=`<div class="t-center t-small">FacturaFacil · ${hoyISO()}</div>`;
+  h+='<br><br>';
+  document.getElementById('ticket-preview').innerHTML=h;
+}
+
+async function imprimirTicketPrueba(){
+  const cfg=DB.config;
+  const f={id:'test',numero:cfg.prefijo+'000',clienteId:DB.clientes[0]?.id||null,items:[{prodId:'x',nombre:'Producto de prueba',precio:10000,qty:2}],subtotal:20000,ivaPct:0,iva:0,total:20000,pago:'Efectivo',fecha:hoyISO(),notas:''};
+  if(!btCharacteristic){ toast('Conecta la impresora primero'); return; }
+  try{
+    toast('Imprimiendo prueba...');
+    await enviarBytes(construirTicketESCPOS(f));
+    toast('Prueba impresa ✓');
+  }catch(e){ toast('Error: '+e.message); }
+}
+
+function guardarConfigImpresora(){
+  DB.config.pieTxt = document.getElementById('cfg-pie')?.value||'';
+  save(); toast('Config impresora guardada ✓');
+}
+
+// Override switchTab para manejar modal
+function switchTabModal(tab, targetId){
+  tab.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  ['mv-normal','mv-ticket'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.style.display='none';
+  });
+  document.getElementById(targetId).style.display='block';
+  if(targetId==='mv-ticket' && facturaViendoId) renderTicketPreview(facturaViendoId);
+}
+
+
+// ===== VENDEDORES =====
+let editandoVendedorId  = null;
+let vendedorViendoId    = null;
+let ventaVendedorActual = { items:[], vendedorId:null };
+
+function guardarVendedor(){
+  const nom=document.getElementById('v-nombre').value.trim();
+  const ape=document.getElementById('v-apellidos').value.trim();
+  if(!nom||!ape){ toast('Nombre y apellidos son obligatorios'); return; }
+  const datos={
+    nombre:nom, apellidos:ape,
+    zona:document.getElementById('v-zona').value.trim(),
+    cedula:document.getElementById('v-cedula').value.trim(),
+    tel:document.getElementById('v-tel').value.trim(),
+    email:document.getElementById('v-email').value.trim(),
+    meta:parseFloat(document.getElementById('v-meta').value)||0,
+    comision:parseFloat(document.getElementById('v-comision').value)||0,
+    direccion:document.getElementById('v-dir').value.trim(),
+    lat:document.getElementById('v-lat').value,
+    lng:document.getElementById('v-lng').value,
+    notas:document.getElementById('v-notas').value.trim(),
+    activo:true
+  };
+  if(!DB.vendedores) DB.vendedores=[];
+  if(editandoVendedorId){
+    const idx=DB.vendedores.findIndex(x=>x.id===editandoVendedorId);
+    if(idx>=0) DB.vendedores[idx]={...DB.vendedores[idx],...datos};
+    save(); toast('Vendedor actualizado ✓');
+  } else {
+    DB.vendedores.push({id:uid(),...datos,fecha:hoyISO()}); save();
+    toast('Vendedor guardado ✓');
+  }
+  limpiarFormVendedor(); renderVendedores();
+  const tabLista=document.querySelector('#sec-vendedores .tabs .tab');
+  if(tabLista) switchTab(tabLista,'tv-lista');
+}
+
+function limpiarFormVendedor(){
+  ['v-nombre','v-apellidos','v-zona','v-cedula','v-tel','v-email','v-meta','v-comision','v-dir','v-lat','v-lng','v-notas'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const cl=document.getElementById('v-coord-label'),mp=document.getElementById('v-mapa-preview');
+  if(cl)cl.style.display='none';if(mp)mp.style.display='none';
+  const t=document.getElementById('v-form-title'),b=document.getElementById('v-save-btn'),x=document.getElementById('v-cancel-btn');
+  if(t)t.textContent='Registrar vendedor';if(b)b.textContent='Guardar vendedor';if(x)x.style.display='none';
+  editandoVendedorId=null;
+}
+
+function cancelarEdicionVendedor(){
+  limpiarFormVendedor();
+  const tab=document.querySelector('#sec-vendedores .tabs .tab');
+  if(tab)switchTab(tab,'tv-lista');
+}
+
+function editarVendedor(id){
+  closeModal('modal-ver-vendedor');
+  const v=(DB.vendedores||[]).find(x=>x.id===id);if(!v)return;
+  editandoVendedorId=id;
+  document.getElementById('v-nombre').value=v.nombre||'';
+  document.getElementById('v-apellidos').value=v.apellidos||'';
+  document.getElementById('v-zona').value=v.zona||'';
+  document.getElementById('v-cedula').value=v.cedula||'';
+  document.getElementById('v-tel').value=v.tel||'';
+  document.getElementById('v-email').value=v.email||'';
+  document.getElementById('v-meta').value=v.meta||'';
+  document.getElementById('v-comision').value=v.comision||'';
+  document.getElementById('v-dir').value=v.direccion||'';
+  document.getElementById('v-lat').value=v.lat||'';
+  document.getElementById('v-lng').value=v.lng||'';
+  document.getElementById('v-notas').value=v.notas||'';
+  if(v.lat&&v.lng)actualizarMapaVendedor();
+  const t=document.getElementById('v-form-title'),b=document.getElementById('v-save-btn'),x=document.getElementById('v-cancel-btn');
+  if(t)t.textContent='✏️ Editar vendedor';if(b)b.textContent='Actualizar vendedor';if(x)x.style.display='block';
+  const tabs=document.querySelectorAll('#sec-vendedores .tabs .tab');
+  if(tabs[1])switchTab(tabs[1],'tv-nuevo');
+  window.scrollTo(0,0);
+}
+
+function renderVendedores(filtro=''){
+  if(!DB.vendedores)DB.vendedores=[];
+  const lista=DB.vendedores.filter(v=>!filtro||(v.nombre+' '+v.apellidos).toLowerCase().includes(filtro)||(v.zona||'').toLowerCase().includes(filtro));
+  const el=document.getElementById('vendedores-lista');
+  if(!lista.length){el.innerHTML='<div class="empty"><p>'+(filtro?'Sin resultados':'Sin vendedores registrados')+'</p></div>';return;}
+  el.innerHTML=lista.map(v=>{
+    const ventas=(DB.ventasVendedor||[]).filter(vv=>vv.vendedorId===v.id);
+    const total=ventas.reduce((s,vv)=>s+vv.total,0);
+    const pct=v.meta>0?Math.min(100,Math.round(total/v.meta*100)):0;
+    return `<div class="vendedor-card">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div class="vendedor-avatar">${initials(v.nombre+' '+v.apellidos)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:600">${v.nombre} ${v.apellidos}</div>
+          <div style="font-size:12px;color:var(--texto-2)">${v.zona||'Sin zona'} · ${v.tel||''}</div>
+          ${v.lat&&v.lng?`<div style="font-size:11px;color:var(--verde-oscuro);margin-top:2px">📍 ${parseFloat(v.lat).toFixed(4)}, ${parseFloat(v.lng).toFixed(4)}</div>`:''}
+        </div>
+        <span class="badge badge-green">${v.comision||0}% com.</span>
+      </div>
+      <div class="vendedor-stats">
+        <div class="vendedor-stat"><div class="vendedor-stat-val">${ventas.length}</div><div class="vendedor-stat-lbl">Ventas</div></div>
+        <div class="vendedor-stat"><div class="vendedor-stat-val">${cop(total).replace('COP ','')}</div><div class="vendedor-stat-lbl">Total</div></div>
+        <div class="vendedor-stat"><div class="vendedor-stat-val">${cop(Math.round(total*(v.comision||0)/100)).replace('COP ','')}</div><div class="vendedor-stat-lbl">Comisión</div></div>
+      </div>
+      ${v.meta>0?`<div style="font-size:11px;color:var(--texto-2);margin-top:8px">Meta: ${pct}% cumplida</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>=100?'var(--verde)':pct>=60?'#f59e0b':'#ef4444'}"></div></div>`:''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px">
+        <button style="padding:8px;font-size:12px;background:var(--verde-claro);color:var(--verde-oscuro);border:1px solid #9FE1CB;border-radius:var(--radio-sm);cursor:pointer;font-family:inherit;font-weight:600" onclick="editarVendedor('${v.id}')">✏️ Editar</button>
+        <button style="padding:8px;font-size:12px;background:var(--fondo);border:1px solid var(--borde);border-radius:var(--radio-sm);cursor:pointer;font-family:inherit" onclick="verVendedor('${v.id}')">👁 Detalle</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarVendedores(v){renderVendedores(v.toLowerCase());}
+
+function verVendedor(id){
+  const v=(DB.vendedores||[]).find(x=>x.id===id);if(!v)return;
+  vendedorViendoId=id;
+  const ventas=(DB.ventasVendedor||[]).filter(vv=>vv.vendedorId===id);
+  const tv=ventas.reduce((s,vv)=>s+vv.total,0),com=Math.round(tv*(v.comision||0)/100);
+  const mu=v.lat&&v.lng?'https://maps.google.com/?q='+v.lat+','+v.lng:null;
+  let h='<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">'
+    +'<div class="vendedor-avatar" style="width:56px;height:56px;font-size:20px">'+initials(v.nombre+' '+v.apellidos)+'</div>'
+    +'<div><div style="font-size:17px;font-weight:700">'+v.nombre+' '+v.apellidos+'</div>'
+    +'<div style="font-size:12px;color:var(--texto-2)">'+(v.cedula||'')+' · '+(v.zona||'')+'</div>'
+    +'<div style="font-size:12px;color:var(--texto-2)">'+(v.tel||'')+' · '+(v.email||'')+'</div></div></div>';
+  h+='<div class="stats" style="margin-bottom:12px">'
+    +'<div class="stat stat-verde"><div class="stat-val">'+cop(tv)+'</div><div class="stat-lbl">Total vendido</div></div>'
+    +'<div class="stat"><div class="stat-val">'+ventas.length+'</div><div class="stat-lbl">Ventas</div></div>'
+    +'<div class="stat"><div class="stat-val">'+cop(com)+'</div><div class="stat-lbl">Comisión '+(v.comision||0)+'%</div></div>'
+    +'<div class="stat"><div class="stat-val">'+(v.meta>0?Math.min(100,Math.round(tv/v.meta*100))+'%':'—')+'</div><div class="stat-lbl">Meta</div></div></div>';
+  if(v.lat&&v.lng){
+    h+='<div class="coord-box" style="margin-bottom:10px"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>'
+      +(v.direccion||'')+' · '+parseFloat(v.lat).toFixed(5)+', '+parseFloat(v.lng).toFixed(5)
+      +(mu?'<a href="'+mu+'" target="_blank" style="margin-left:auto;font-size:11px;color:var(--verde-oscuro)">Ver Maps →</a>':'')+'</div>'
+      +'<iframe src="https://maps.google.com/maps?q='+v.lat+','+v.lng+'&z=15&output=embed" style="width:100%;height:140px;border-radius:var(--radio-sm);border:1px solid var(--borde);margin-bottom:12px" frameborder="0"></iframe>';
+  }
+  h+='<div style="font-size:13px;font-weight:600;margin-bottom:8px">Últimas ventas</div>';
+  h+=ventas.length?[...ventas].reverse().slice(0,5).map(vv=>{const cl=DB.clientes.find(c=>c.id===vv.clienteId)||{establecimiento:'Sin cliente'};return '<div class="list-item"><div class="list-info"><div class="list-name">'+cl.establecimiento+'</div><div class="list-sub">'+vv.fecha+' · '+vv.pago+'</div></div><span class="badge badge-green">'+cop(vv.total)+'</span></div>';}).join('')
+    :'<div style="color:var(--texto-2);font-size:13px;padding:8px 0">Sin ventas registradas</div>';
+  if(v.notas)h+='<div style="margin-top:10px;font-size:12px;color:var(--texto-2);border-top:1px solid var(--borde);padding-top:8px">'+v.notas+'</div>';
+  document.getElementById('modal-vendedor-content').innerHTML=h;
+  showModal('modal-ver-vendedor');
+}
+
+function eliminarVendedor(){
+  if(!vendedorViendoId)return;
+  const v=(DB.vendedores||[]).find(x=>x.id===vendedorViendoId);
+  if(!confirm('\u00bfEliminar vendedor "'+(v?v.nombre+' '+v.apellidos:'')+'\u0022?'))return;
+  DB.vendedores=(DB.vendedores||[]).filter(x=>x.id!==vendedorViendoId);
+  save();closeModal('modal-ver-vendedor');renderVendedores();toast('Vendedor eliminado');
+}
+
+function geolocateVendedor(){
+  if(!navigator.geolocation){toast('GPS no disponible');return;}
+  toast('Detectando ubicación...');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById('v-lat').value=pos.coords.latitude.toFixed(6);
+    document.getElementById('v-lng').value=pos.coords.longitude.toFixed(6);
+    actualizarMapaVendedor();toast('Ubicación detectada ✓');
+  },()=>toast('No se pudo obtener la ubicación'));
+}
+
+function geocodeVendedor(){toast('Ingresa lat/lng manualmente o usa GPS');}
+
+function abrirGoogleMapsVendedor(){
+  const dir=document.getElementById('v-dir').value.trim();
+  const lat=document.getElementById('v-lat').value,lng=document.getElementById('v-lng').value;
+  const url=lat&&lng?'https://maps.google.com/?q='+lat+','+lng:dir?'https://maps.google.com/?q='+encodeURIComponent(dir):'https://maps.google.com/';
+  toast('Copia las coordenadas de Maps y pegaolas en los campos');
+  setTimeout(()=>window.open(url,'_blank'),800);
+}
+
+function actualizarMapaVendedor(){
+  const lat=document.getElementById('v-lat').value,lng=document.getElementById('v-lng').value;
+  if(!lat||!lng)return;
+  const cl=document.getElementById('v-coord-label'),ct=document.getElementById('v-coord-txt'),ml=document.getElementById('v-maps-link'),mp=document.getElementById('v-mapa-preview'),ifr=document.getElementById('v-mapa-iframe');
+  if(cl)cl.style.display='flex';if(ct)ct.textContent=parseFloat(lat).toFixed(5)+', '+parseFloat(lng).toFixed(5);
+  if(ml)ml.href='https://maps.google.com/?q='+lat+','+lng;
+  if(mp)mp.style.display='block';if(ifr)ifr.src='https://maps.google.com/maps?q='+lat+','+lng+'&z=15&output=embed';
+}
+
+function renderVentasVendedorModal(){
+  const sel=document.getElementById('vv-vendedor');if(!sel)return;
+  if(!DB.vendedores)DB.vendedores=[];
+  sel.innerHTML='<option value="">— Seleccionar vendedor —</option>'
+    +DB.vendedores.map(v=>`<option value="${v.id}">${v.nombre} ${v.apellidos} — ${v.zona||'Sin zona'}</option>`).join('');
+  const sc=document.getElementById('vv-cliente');
+  if(sc)sc.innerHTML='<option value="">— Seleccionar cliente —</option>'
+    +DB.clientes.map(c=>`<option value="${c.id}">${c.establecimiento} — ${c.nombre} ${c.apellidos}</option>`).join('');
+  const fd=document.getElementById('vv-fecha');if(fd)fd.value=hoyISO();
+  const ip=document.getElementById('vv-iva-pct');if(ip)ip.textContent=DB.config.iva||19;
+  renderResumenVendedores();
+}
+
+function cargarInfoVendedor(id){
+  ventaVendedorActual.vendedorId=id;
+  const info=document.getElementById('vv-vendedor-info');
+  if(!id){if(info)info.style.display='none';return;}
+  const v=(DB.vendedores||[]).find(x=>x.id===id);
+  if(v&&info){info.style.display='block';info.textContent=(v.cedula||'Sin CC')+' · '+(v.tel||'')+' · Zona: '+(v.zona||'—')+' · Comisión: '+(v.comision||0)+'%';}
+  renderResumenVendedores(id);
+}
+
+function filtrarModalProductosVV(filtro){
+  const lista=DB.productos.filter(p=>!filtro||p.nombre.toLowerCase().includes(filtro)||(p.codigo||'').toLowerCase().includes(filtro));
+  const el=document.getElementById('modal-prod-lista-vv');
+  if(!lista.length){el.innerHTML='<div class="empty"><p>Sin productos</p></div>';return;}
+  el.innerHTML=lista.map(p=>{
+    const thumb=p.imagen
+      ? `<img src="${p.imagen}" style="width:36px;height:36px;object-fit:cover;border-radius:var(--radio-sm);border:1px solid var(--borde);flex-shrink:0" alt="">`
+      : `<div style="width:36px;height:36px;background:var(--verde-claro);flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:var(--radio-sm)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="opacity:.4"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>`;
+    return `<div class="prod-row" style="cursor:pointer" onclick="agregarItemVentaVendedor('${p.id}')">
+      ${thumb}
+      <div style="flex:1;min-width:0"><div class="prod-name">${p.nombre}</div><div class="prod-detail">${p.codigo||''} · Stock: ${p.stock}</div></div>
+      <div class="prod-price">${cop(p.precio)}</div>
+    </div>`;
+  }).join('');
+}
+
+function agregarItemVentaVendedor(prodId){
+  const prod=DB.productos.find(p=>p.id===prodId);if(!prod)return;
+  const exist=ventaVendedorActual.items.find(i=>i.prodId===prodId);
+  if(exist)exist.qty++;else ventaVendedorActual.items.push({prodId,nombre:prod.nombre,precio:prod.precio,qty:1});
+  renderItemsVentaVendedor();closeModal('modal-agregar-prod-vv');toast(prod.nombre+' agregado');
+}
+
+function cambiarQtyVV(prodId,delta){
+  const item=ventaVendedorActual.items.find(i=>i.prodId===prodId);if(!item)return;
+  item.qty+=delta;
+  if(item.qty<=0)ventaVendedorActual.items=ventaVendedorActual.items.filter(i=>i.prodId!==prodId);
+  renderItemsVentaVendedor();
+}
+
+function renderItemsVentaVendedor(){
+  const el=document.getElementById('vv-items');
+  if(!ventaVendedorActual.items.length){
+    el.innerHTML='<div style="text-align:center;padding:16px;color:var(--texto-2);font-size:13px">Sin productos aún</div>';
+    document.getElementById('vv-totales').style.display='none';return;
+  }
+  el.innerHTML=ventaVendedorActual.items.map(i=>`
+    <div class="prod-row">
+      <div style="flex:1;min-width:0"><div class="prod-name">${i.nombre}</div><div class="prod-detail">${cop(i.precio)} c/u</div></div>
+      <div class="qty">
+        <button class="qty-btn" onclick="cambiarQtyVV('${i.prodId}',-1)">&#x2212;</button>
+        <span class="qty-val">${i.qty}</span>
+        <button class="qty-btn" onclick="cambiarQtyVV('${i.prodId}',1)">+</button>
+      </div>
+      <div class="prod-price">${cop(i.precio*i.qty)}</div>
+    </div>`).join('');
+  const sub=ventaVendedorActual.items.reduce((s,i)=>s+i.precio*i.qty,0);
+  const ivaPct=parseFloat(DB.config.iva)||19,iva=Math.round(sub*ivaPct/100),total=sub+iva;
+  const vend=(DB.vendedores||[]).find(v=>v.id===ventaVendedorActual.vendedorId);
+  const cp=vend?vend.comision||0:0,cm=Math.round(total*cp/100);
+  ventaVendedorActual.subtotal=sub;ventaVendedorActual.iva=iva;ventaVendedorActual.ivaPct=ivaPct;ventaVendedorActual.total=total;
+  document.getElementById('vv-subtotal').textContent=cop(sub);
+  document.getElementById('vv-iva-val').textContent=cop(iva);
+  document.getElementById('vv-comision-val').textContent=cop(cm)+' ('+cp+'%)';
+  document.getElementById('vv-total').textContent=cop(total);
+  document.getElementById('vv-totales').style.display='block';
+}
+
+function registrarVentaVendedor(){
+  if(!ventaVendedorActual.vendedorId){toast('Selecciona un vendedor');return;}
+  const clienteId=document.getElementById('vv-cliente').value;
+  if(!clienteId){toast('Selecciona un cliente');return;}
+  if(!ventaVendedorActual.items.length){toast('Agrega al menos un producto');return;}
+  if(!DB.ventasVendedor)DB.ventasVendedor=[];
+  const vend=(DB.vendedores||[]).find(v=>v.id===ventaVendedorActual.vendedorId);
+  const cm=Math.round((ventaVendedorActual.total||0)*((vend&&vend.comision)||0)/100);
+  const vv={id:uid(),vendedorId:ventaVendedorActual.vendedorId,clienteId,
+    items:[...ventaVendedorActual.items],subtotal:ventaVendedorActual.subtotal||0,
+    ivaPct:ventaVendedorActual.ivaPct||19,iva:ventaVendedorActual.iva||0,total:ventaVendedorActual.total||0,
+    comisionPct:vend?vend.comision||0:0,comisionMonto:cm,
+    pago:document.getElementById('vv-pago').value,
+    fecha:document.getElementById('vv-fecha').value||hoyISO(),
+    notas:document.getElementById('vv-notas').value.trim()};
+  vv.items.forEach(item=>{const p=DB.productos.find(pr=>pr.id===item.prodId);if(p)p.stock=Math.max(0,p.stock-item.qty);});
+  DB.ventasVendedor.push(vv);save();toast('Venta registrada ✓ · Comisión: '+cop(cm));
+  ventaVendedorActual={items:[],vendedorId:document.getElementById('vv-vendedor').value};
+  document.getElementById('vv-cliente').value='';
+  document.getElementById('vv-items').innerHTML='<div style="text-align:center;padding:16px;color:var(--texto-2);font-size:13px">Sin productos aún</div>';
+  document.getElementById('vv-totales').style.display='none';
+  document.getElementById('vv-notas').value='';
+  renderResumenVendedores(vv.vendedorId);
+}
+
+function renderResumenVendedores(filtroId=''){
+  const el=document.getElementById('vv-resumen');
+  if(!DB.vendedores||!DB.vendedores.length){el.innerHTML='<div class="empty"><p>Sin vendedores registrados</p></div>';return;}
+  const mes=new Date().getMonth();
+  const lista=filtroId?(DB.vendedores||[]).filter(v=>v.id===filtroId):(DB.vendedores||[]);
+  el.innerHTML=lista.map(v=>{
+    const ven=(DB.ventasVendedor||[]).filter(vv=>vv.vendedorId===v.id);
+    const vm=ven.filter(vv=>new Date(vv.fecha).getMonth()===mes);
+    const tm=vm.reduce((s,vv)=>s+vv.total,0),tg=ven.reduce((s,vv)=>s+vv.total,0);
+    const cMes=vm.reduce((s,vv)=>s+(vv.comisionMonto||0),0);
+    const pct=v.meta>0?Math.min(100,Math.round(tm/v.meta*100)):0;
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--borde)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="avatar">${initials(v.nombre+' '+v.apellidos)}</div>
+        <div><div style="font-size:14px;font-weight:600">${v.nombre} ${v.apellidos}</div>
+        <div style="font-size:12px;color:var(--texto-2)">${v.zona||'Sin zona'} · ${vm.length} ventas este mes</div></div>
+        <span class="badge badge-green" style="margin-left:auto">${cop(tm)}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;color:var(--texto-2);margin-bottom:6px">
+        <div>Comisión mes: <strong style="color:var(--verde-oscuro)">${cop(cMes)}</strong></div>
+        <div>Total histórico: <strong>${cop(tg)}</strong></div>
+      </div>
+      ${v.meta>0?`<div style="font-size:11px;color:var(--texto-2);margin-bottom:3px">Meta mensual: ${pct}% · ${cop(v.meta)}</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>=100?'var(--verde)':pct>=60?'#f59e0b':'#ef4444'}"></div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ===== GOOGLE SHEETS SYNC — v4 (CLOUD DATABASE) =====
+
+// ── Estado nube ──────────────────────────────────────────────────────────
+let cloudStatus = 'idle'; // idle | loading | ok | error | saving
+let omitirNube  = false;
+
+function setCloudStatus(st, msg) {
+  cloudStatus = st;
+  const dot   = document.getElementById('cloud-status-dot');
+  const label = document.getElementById('cloud-status-label');
+  if(!dot) return;
+  dot.className = 'cloud-status-dot';
+  if(st==='ok'||st==='saved')  dot.classList.add('connected');
+  else if(st==='loading'||st==='saving') dot.classList.add('syncing');
+  else if(st==='error') dot.classList.add('error');
+  if(label) label.textContent = st==='ok'?'Nube ✓': st==='saved'?'Guardado': st==='loading'?'Cargando...': st==='saving'?'Guardando...': st==='error'?'Sin nube': 'Nube';
+  actualizarEstadoGS(
+    st==='ok'||st==='saved' ? 'synced' :
+    st==='loading'||st==='saving' ? 'syncing' :
+    st==='error' ? 'error' : 'idle',
+    msg
+  );
+}
+
+function mostrarEstadoNube(){
+  const msgs = {
+    idle:    'Sin conexion a Google Sheets configurada.\n\nVe a Config > Google Sheets para conectar.',
+    loading: 'Cargando datos desde Google Sheets...',
+    ok:      'Datos cargados desde la nube.\n\nLos datos se sincronizan automaticamente entre todos tus dispositivos.',
+    saved:   'Datos guardados en la nube.\n\nUltima sincronizacion: ' + (DB.config.lastSync||'desconocida'),
+    saving:  'Guardando datos en Google Sheets...',
+    error:   'Error de conexion con Google Sheets.\n\nComprueba que el script este implementado correctamente.\n\nVe a Config > Google Sheets para verificar.'
+  };
+  alert(msgs[cloudStatus]||'Estado desconocido');
+}
+
+// ── Fetch core ────────────────────────────────────────────────────────────
+async function gsPost(payload){
+  const url = DB.config.gsScript;
+  if(!url) throw new Error('URL del script no configurada. Ve a Config → Google Sheets.');
+  const resp = await fetch(url, {
+    method:   'POST',
+    headers:  {'Content-Type':'text/plain;charset=utf-8'},
+    body:     JSON.stringify(payload),
+    redirect: 'follow'
+  });
+  if(!resp.ok) throw new Error('Error HTTP ' + resp.status);
+  let json;
+  try { json = await resp.json(); }
+  catch(e){ throw new Error('El script no devolvió JSON válido. Reimplementa el Apps Script v4.0'); }
+  if(!json.ok) throw new Error(json.msg||'Error en el script');
+  return json;
+}
+
+async function gsGet(){
+  const url = DB.config.gsScript;
+  if(!url) throw new Error('URL no configurada');
+  const resp = await fetch(url + '?t=' + Date.now(), { redirect:'follow' });
+  if(!resp.ok) throw new Error('Error HTTP ' + resp.status);
+  let json;
+  try { json = await resp.json(); }
+  catch(e){ throw new Error('Respuesta inválida del script. Asegúrate de usar el Apps Script v4.0'); }
+  if(!json.ok) throw new Error(json.msg||'Error leyendo datos');
+  return json;
+}
+
+// ── Cargar datos desde nube al abrir ──────────────────────────────────────
+async function cargarDesdNube(){
+  if(!DB.config.gsScript || omitirNube) return false;
+  const loading = document.getElementById('cloud-loading');
+  const msg     = document.getElementById('cl-msg');
+  const sub     = document.getElementById('cl-sub');
+  if(loading) loading.style.display='flex';
+  setCloudStatus('loading');
+  try{
+    if(msg) msg.textContent = 'Conectando con Google Sheets...';
+    const r = await gsGet();
+    if(r.data){
+      if(msg) msg.textContent = 'Cargando datos...';
+      let remoto;
+      try{ remoto = typeof r.data==='string' ? JSON.parse(r.data) : r.data; }
+      catch(e){ throw new Error('Los datos en Sheets están corruptos. Haz una sincronización manual.'); }
+      // Fusionar: los datos remotos tienen prioridad sobre localStorage
+      DB = {...DB, ...remoto};
+      DB.seq = DB.seq||{facturas:1};
+      DB.vendedores = DB.vendedores||[];
+      DB.ventasVendedor = DB.ventasVendedor||[];
+      DB.movimientos = DB.movimientos||[];
+    DB.recordatorios = DB.recordatorios||[];
+    DB.plantillasMsj = DB.plantillasMsj||{};
+      // Guardar en localStorage como caché
+      try{ localStorage.setItem('ff_db', JSON.stringify(DB)); }catch(e){}
+      setCloudStatus('ok', 'Datos cargados desde la nube');
+      if(msg) msg.textContent = '✓ Datos cargados';
+      if(sub) sub.textContent = (DB.clientes.length)+' clientes · '+(DB.facturas.length)+' facturas';
+    } else {
+      // No hay datos en nube todavía — primer uso
+      setCloudStatus('ok', 'Nube conectada — sin datos previos');
+      if(msg) msg.textContent = 'Nube conectada ✓';
+      if(sub) sub.textContent = 'Primera vez — los datos locales se guardarán en la nube';
+      // Subir datos locales si hay
+      if(DB.clientes.length || DB.facturas.length){
+        await cloudSaveDB();
+      }
+    }
+    await new Promise(r=>setTimeout(r,600));
+    if(loading) loading.style.display='none';
+    return true;
+  }catch(err){
+    setCloudStatus('error', err.message);
+    if(msg) msg.textContent = '⚠️ No se pudo cargar desde la nube';
+    if(sub) sub.textContent = err.message;
+    // Esperar 2s y cerrar — se usarán datos locales
+    await new Promise(r=>setTimeout(r,2500));
+    if(loading) loading.style.display='none';
+    return false;
+  }
+}
+
+function omitirCargaNube(){
+  omitirNube = true;
+  const loading = document.getElementById('cloud-loading');
+  if(loading) loading.style.display='none';
+}
+
+// ── Guardar DB completo en nube ───────────────────────────────────────────
+let saveTimer = null;
+async function cloudSaveDB(){
+  if(!DB.config.gsScript) return;
+  // Debounce: no enviar más de 1 vez cada 3 segundos
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    setCloudStatus('saving');
+    try{
+      await gsPost({ accion:'saveDB', db: JSON.stringify(DB) });
+      const now = new Date().toLocaleString('es-CO');
+      DB.config.lastSync = now;
+      try{ localStorage.setItem('ff_db', JSON.stringify(DB)); }catch(e){}
+      setCloudStatus('saved', 'Guardado: '+now);
+      // Mostrar banner brevemente
+      mostrarSyncBanner('✅ Datos guardados en la nube — ' + now);
+      setTimeout(()=>{
+        const b=document.getElementById('sync-banner');
+        if(b) b.classList.remove('show');
+      }, 3000);
+    }catch(err){
+      setCloudStatus('error', err.message);
+      console.warn('[cloudSaveDB]', err.message);
+    }
+  }, 1500);
+}
+
+function mostrarSyncBanner(msg){
+  const b = document.getElementById('sync-banner');
+  const m = document.getElementById('sync-banner-msg');
+  if(!b) return;
+  if(m) m.textContent = msg;
+  b.classList.add('show');
+}
+
+// ── Sincronizar todo (hojas legibles + DB) ────────────────────────────────
+async function sincronizarTodoGS(){
+  if(!DB.config.gsScript){
+    toast('Configura la URL del script primero');
+    showModal('modal-gs-wizard');
+    return;
+  }
+  actualizarEstadoGS('syncing');
+  setCloudStatus('saving');
+  mostrarSyncBanner('🔄 Sincronizando con Google Sheets...');
+  toast('Sincronizando...');
+  try{
+    const hojas = {
+      Clientes:{
+        headers:['ID','Establecimiento','Nombre','Identificacion','Telefono','Email','Direccion','Lat','Lng','Fecha'],
+        filas:DB.clientes.map(c=>[c.id,c.establecimiento,(c.nombre||'')+' '+(c.apellidos||''),c.identificacion||'',c.phone||'',c.email||'',c.direccion||'',c.lat||'',c.lng||'',c.fecha||''])
+      },
+      Productos:{
+        headers:['ID','Nombre','Codigo','Precio','Stock','StockMin','Categoria','Fecha'],
+        filas:DB.productos.map(p=>[p.id,p.nombre,p.codigo||'',p.precio||0,p.stock||0,p.stockMin||0,p.categoria||'',p.fecha||''])
+      },
+      Facturas:{
+        headers:['ID','Numero','Fecha','Cliente','Subtotal','IVA','Total','Pago','Estado'],
+        filas:DB.facturas.map(f=>{const cl=DB.clientes.find(c=>c.id===f.clienteId);return[f.id,f.numero,f.fecha,cl?cl.establecimiento:'',f.subtotal||0,f.iva||0,f.total||0,f.pago||'',f.estado||'emitida'];})
+      },
+      Vendedores:{
+        headers:['ID','Nombre','Zona','Cedula','Telefono','Email','Meta','Comision%','Direccion','Lat','Lng','Fecha'],
+        filas:(DB.vendedores||[]).map(v=>[v.id,(v.nombre||'')+' '+(v.apellidos||''),v.zona||'',v.cedula||'',v.tel||'',v.email||'',v.meta||0,v.comision||0,v.direccion||'',v.lat||'',v.lng||'',v.fecha||''])
+      },
+      VentasVendedor:{
+        headers:['ID','Vendedor','Cliente','Fecha','Subtotal','IVA','Total','Comision%','ComisionCOP','Pago'],
+        filas:(DB.ventasVendedor||[]).map(vv=>{const vend=(DB.vendedores||[]).find(v=>v.id===vv.vendedorId);const cl=DB.clientes.find(c=>c.id===vv.clienteId);return[vv.id,vend?(vend.nombre||'')+' '+(vend.apellidos||''):'',cl?cl.establecimiento:'',vv.fecha||'',vv.subtotal||0,vv.iva||0,vv.total||0,vv.comisionPct||0,vv.comisionMonto||0,vv.pago||''];})
+      },
+      Movimientos:{
+        headers:['ID','Tipo','Producto','Cantidad','Fecha','Notas'],
+        filas:(DB.movimientos||[]).map(m=>[m.id,m.tipo||'',m.prodNombre||'',m.qty||0,m.fecha||'',m.notas||''])
+      }
+    };
+    const r = await gsPost({ accion:'syncAll', hojas, dbJson: JSON.stringify(DB) });
+    const now = new Date().toLocaleString('es-CO');
+    DB.config.lastSync = now;
+    try{ localStorage.setItem('ff_db', JSON.stringify(DB)); }catch(e){}
+    actualizarEstadoGS('synced','Última sync: '+now);
+    setCloudStatus('saved','Sincronizado: '+now);
+    const lsEl=document.getElementById('gs-last-sync');
+    if(lsEl){lsEl.style.display='block';lsEl.textContent='Última sincronización: '+now;}
+    mostrarSyncBanner('✅ Sincronizado — '+now);
+    setTimeout(()=>{const b=document.getElementById('sync-banner');if(b)b.classList.remove('show');},4000);
+    toast('✅ Google Sheets sincronizado ('+(DB.clientes.length)+' clientes, '+(DB.facturas.length)+' facturas)', 4000);
+    actualizarContadoresGS();
+  }catch(err){
+    actualizarEstadoGS('error',err.message);
+    setCloudStatus('error',err.message);
+    toast('❌ Error: '+err.message, 6000);
+    mostrarSyncBanner('❌ Error al sincronizar: '+err.message);
+  }
+}
+
+// ── syncGS individual (silencioso) ─────────────────────────────────────────
+async function syncGS(hoja, fila, headers){
+  if(!DB.config.gsScript) return;
+  const tog = document.getElementById('tog-autosync');
+  if(tog && !tog.classList.contains('on')) return;
+  try{
+    await gsPost({ accion:'appendRow', hoja, fila, headers, dbJson: JSON.stringify(DB) });
+  }catch(e){
+    console.warn('[syncGS]',hoja,e.message);
+  }
+}
+
+// ── Estado UI (tarjeta config) ─────────────────────────────────────────────
+function actualizarEstadoGS(estado, msg){
+  const map = {
+    idle:    {c:'#d1d5db',bg:'var(--fondo)',         bo:'var(--borde)', t:'Sin verificar',       s:'Presiona "Probar" para verificar la conexión'},
+    testing: {c:'#f59e0b',bg:'var(--amarillo-claro)',bo:'#fcd34d',      t:'Verificando...',        s:'Enviando ping al script de Google...'},
+    ok:      {c:'#1D9E75',bg:'var(--verde-claro)',   bo:'#9FE1CB',      t:'Conectado ✓',           s:msg||'Google Sheets listo para recibir datos'},
+    error:   {c:'#ef4444',bg:'var(--rojo-claro)',    bo:'#fca5a5',      t:'Error de conexión',     s:msg||'Revisa la URL y los permisos del script'},
+    syncing: {c:'#f59e0b',bg:'var(--amarillo-claro)',bo:'#fcd34d',      t:'Sincronizando...',       s:'Enviando datos a Google Sheets...'},
+    synced:  {c:'#1D9E75',bg:'var(--verde-claro)',   bo:'#9FE1CB',      t:'Sincronizado ✓',         s:msg||'Todos los datos enviados correctamente'},
+  };
+  const e=map[estado]||map.idle;
+  const dot=document.getElementById('gs-dot');
+  const bar=document.getElementById('gs-status-bar');
+  const txt=document.getElementById('gs-status-txt');
+  const sub=document.getElementById('gs-status-sub');
+  if(!dot) return;
+  dot.style.background=e.c; bar.style.background=e.bg; bar.style.borderColor=e.bo;
+  txt.textContent=e.t; if(sub) sub.textContent=e.s;
+}
+
+function actualizarContadoresGS(){
+  const el=id=>document.getElementById(id);
+  if(el('gs-count-clientes'))  el('gs-count-clientes').textContent =DB.clientes.length;
+  if(el('gs-count-facturas'))  el('gs-count-facturas').textContent =DB.facturas.length;
+  if(el('gs-count-vendedores'))el('gs-count-vendedores').textContent=(DB.vendedores||[]).length;
+}
+
+function onGsUrlInput(){
+  const v=document.getElementById('cfg-gs-script').value.trim();
+  DB.config.gsScript=v; save();
+  if(v.startsWith('https://script.google.com/macros/s/')) actualizarEstadoGS('idle');
+  else if(v.length>10) actualizarEstadoGS('error','La URL debe comenzar con https://script.google.com/macros/s/');
+  else actualizarEstadoGS('idle');
+}
+
+// ── Probar conexión ────────────────────────────────────────────────────────
+async function probarConexionGS(){
+  const urlInput=document.getElementById('cfg-gs-script');
+  const url=(urlInput?urlInput.value.trim():'')||DB.config.gsScript;
+  if(!url){toast('Primero pega la URL del Web App');showModal('modal-gs-wizard');return;}
+  DB.config.gsScript=url;
+  if(urlInput) urlInput.value=url;
+  save();
+  actualizarEstadoGS('testing');
+  setCloudStatus('loading','Probando...');
+  try{
+    const r=await gsPost({accion:'ping'});
+    actualizarEstadoGS('ok',r.msg||'Conexión exitosa');
+    setCloudStatus('ok','Conectado ✓');
+    toast('✅ Google Sheets conectado. Ahora puedes sincronizar.');
+  }catch(err){
+    actualizarEstadoGS('error',err.message);
+    setCloudStatus('error',err.message);
+    toast('❌ '+err.message,5000);
+  }
+}
+
+// ── Wizard ─────────────────────────────────────────────────────────────────
+function gsWizardStep(n){
+  [1,2,3,4].forEach(i=>{
+    const p=document.getElementById('gs-paso-'+i);
+    if(p) p.style.display=i===n?'block':'none';
+    const d=document.getElementById('sdot-'+i);
+    if(d){d.classList.remove('active','done');if(i<n)d.classList.add('done');else if(i===n)d.classList.add('active');}
+    const l=document.getElementById('sline-'+i);
+    if(l) l.classList.toggle('done',i<n);
+  });
+}
+
+async function wizardProbarYGuardar(){
+  const urlInput=document.getElementById('gs-wizard-url');
+  const url=urlInput?urlInput.value.trim():'';
+  const resultEl=document.getElementById('gs-wizard-result');
+  const btn=document.getElementById('gs-wizard-test-btn');
+  const finish=document.getElementById('gs-wizard-finish');
+  const valEl=document.getElementById('gs-url-validation');
+  if(!url){if(valEl){valEl.style.display='block';valEl.style.background='var(--rojo-claro)';valEl.style.color='#991b1b';valEl.textContent='⚠️ Pega la URL antes de probar.';}return;}
+  if(!url.includes('script.google.com/macros/s/')){if(valEl){valEl.style.display='block';valEl.style.background='var(--rojo-claro)';valEl.style.color='#991b1b';valEl.textContent='❌ URL inválida. Debe ser una URL de Apps Script';}return;}
+  if(valEl) valEl.style.display='none';
+  btn.textContent='⏳ Probando...'; btn.disabled=true;
+  if(resultEl) resultEl.style.display='none';
+  DB.config.gsScript=url; save();
+  const cfgInput=document.getElementById('cfg-gs-script');
+  if(cfgInput) cfgInput.value=url;
+  try{
+    const r=await gsPost({accion:'ping'});
+    actualizarEstadoGS('ok',r.msg||'Conexión exitosa');
+    setCloudStatus('ok','Conectado');
+    if(resultEl){resultEl.style.display='block';resultEl.style.background='var(--verde-claro)';resultEl.style.border='1px solid #9FE1CB';resultEl.style.color='var(--verde-oscuro)';resultEl.innerHTML='✅ <strong>Conexión exitosa.</strong><br>'+(r.msg||'Google Sheets listo.')+'<br><br>Ahora haz clic en <strong>"✅ Sincronizar ahora"</strong> para subir todos tus datos a la nube.';}
+    if(finish) finish.style.display='block';
+    btn.textContent='✅ Conectado';
+  }catch(err){
+    actualizarEstadoGS('error',err.message);
+    setCloudStatus('error',err.message);
+    if(resultEl){resultEl.style.display='block';resultEl.style.background='var(--rojo-claro)';resultEl.style.border='1px solid #fca5a5';resultEl.style.color='#991b1b';resultEl.innerHTML='❌ <strong>Error:</strong> '+err.message+'<br><br><strong>Causas comunes:</strong><br>• Acceso no es "Cualquier persona"<br>• Script no implementado como Aplicación web<br>• Código no es el v4.0 (cópialo de nuevo)<br>• URL con espacios al inicio/final';}
+    btn.textContent='🔄 Reintentar'; btn.disabled=false;
+  }
+}
+
+function copiarCodigoGS(){
+  const el=document.getElementById('gs-code-block');
+  if(!el) return;
+  const code=el.textContent;
+  const copy=text=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);};
+  if(navigator.clipboard){navigator.clipboard.writeText(code).then(()=>{toast('📋 Código copiado');const b=document.getElementById('btn-copiar-gs');if(b){b.textContent='✅ Copiado';setTimeout(()=>{if(b)b.textContent='📋 Copiar código';},2500);}}).catch(()=>{copy(code);toast('📋 Código copiado');});}
+  else{copy(code);toast('📋 Código copiado');}
+}
+
+
+// ===== IMÁGENES =====
+let prodViendoId = null;
+
+// Comprimir imagen con canvas (max 400px, calidad 0.75)
+function comprimirImagen(file, maxPx, calidad, cb){
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const ratio = Math.min(maxPx / img.width, maxPx / img.height, 1);
+      const w = Math.round(img.width  * ratio);
+      const h = Math.round(img.height * ratio);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/jpeg', calidad));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── LOGO empresa ─────────────────────────────────────────────────────────
+function triggerLogoUpload(){ document.getElementById('logo-file-input').click(); }
+
+function cargarLogo(e){
+  const file = e.target.files[0]; if(!file) return;
+  if(file.size > 3*1024*1024){ toast('El archivo es muy grande. Máx 3MB'); return; }
+  toast('Procesando logo...');
+  comprimirImagen(file, 400, 0.85, dataUrl => {
+    DB.config.logo = dataUrl;
+    save();
+    const img = document.getElementById('logo-preview-img');
+    const box = document.getElementById('logo-upload-box');
+    const ph  = document.getElementById('logo-placeholder');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    if(ph) ph.style.display = 'none';
+    if(box) box.classList.add('has-img');
+    toast('Logo guardado ✓');
+  });
+  e.target.value = '';
+}
+
+function eliminarLogo(){
+  DB.config.logo = '';
+  save();
+  const img = document.getElementById('logo-preview-img');
+  const box = document.getElementById('logo-upload-box');
+  const ph  = document.getElementById('logo-placeholder');
+  if(img){ img.src=''; img.style.display='none'; }
+  if(ph) ph.style.display = 'flex';
+  if(box) box.classList.remove('has-img');
+  toast('Logo eliminado');
+}
+
+// ─── IMAGEN producto ──────────────────────────────────────────────────────
+function triggerProdImgUpload(){ document.getElementById('prod-img-input').click(); }
+
+function cargarImgProd(e){
+  const file = e.target.files[0]; if(!file) return;
+  if(file.size > 5*1024*1024){ toast('Imagen muy grande. Máx 5MB'); return; }
+  toast('Procesando imagen...');
+  comprimirImagen(file, 500, 0.80, dataUrl => {
+    const img = document.getElementById('prod-img-preview');
+    const ph  = document.getElementById('prod-img-placeholder');
+    const box = document.getElementById('prod-img-box');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    if(ph) ph.style.display = 'none';
+    if(box) box.classList.add('has-img');
+    toast('Imagen lista ✓');
+  });
+  e.target.value = '';
+}
+
+function eliminarImgProd(){
+  const img = document.getElementById('prod-img-preview');
+  const ph  = document.getElementById('prod-img-placeholder');
+  const box = document.getElementById('prod-img-box');
+  if(img){ img.src=''; img.style.display='none'; }
+  if(ph) ph.style.display = 'flex';
+  if(box) box.classList.remove('has-img');
+}
+
+function eliminarProducto(){
+  if(!prodViendoId) return;
+  if(!confirm('¿Eliminar este producto?')) return;
+  DB.productos = DB.productos.filter(p=>p.id!==prodViendoId);
+  save(); closeModal('modal-prod-detalle'); renderProductos();
+  toast('Producto eliminado');
+}
+
+// ─── Modal VV también con thumbnails ──────────────────────────────────────
+// filtrarModalProductosVV definida en sección VENDEDORES
+
+
+
+// ===== RECORDATORIOS WHATSAPP =====
+let editandoRecId = null;
+const REC_VARS = ['{{cliente}}','{{negocio}}','{{fecha}}','{{total}}','{{factura}}','{{producto}}','{{tel}}'];
+const PLANTILLAS_DEFAULT = {
+  pedido:        'Hola {{cliente}}!\n\nTe recordamos que tienes un pedido pendiente con *{{negocio}}*\n\n Factura: {{factura}}\n Total: {{total}}\n Fecha: {{fecha}}\n\nConfirma la entrega respondiendo este mensaje.\n\n_{{negocio}}_',
+  pago:          'Hola {{cliente}}!\n\nTe recordamos que tienes un saldo pendiente con *{{negocio}}*:\n\n Valor: {{total}}\n Factura: {{factura}}\n Fecha: {{fecha}}\n\nComunicate con nosotros para coordinar el pago.\n\n_Gracias - {{negocio}}_',
+  cumple:        'Hola {{cliente}}! El equipo de *{{negocio}}* te desea un muy feliz cumpleanos! Esperamos que sea un dia lleno de alegria. Tenemos descuentos especiales para ti hoy.\n\n_Con carino - {{negocio}}_',
+  promo:         'Hola {{cliente}}! Tenemos una *oferta especial* para ti en {{negocio}}:\n\n {{producto}}\n Valida hasta: {{fecha}}\n\nEscribenos para mas informacion!\n\n_{{negocio}}_',
+  personalizado: 'Hola {{cliente}}!\n\n{{negocio}} se pone en contacto contigo.\n\n'
+};
+
+function getRec(){ return DB.recordatorios||(DB.recordatorios=[]); }
+function getPlantillas(){ return DB.plantillasMsj||(DB.plantillasMsj={...PLANTILLAS_DEFAULT}); }
+
+function renderRecordatorios(){
+  const lista=getRec();
+  const el=document.getElementById('rec-lista-container'); if(!el) return;
+  actualizarEstadosRec();
+  const activos=lista.filter(r=>r.estado==='activo').length;
+  actualizarBadgeNav(activos);
+  if(!lista.length){
+    el.innerHTML='<div class="empty" style="padding:32px 16px"><svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor" style="opacity:.15;display:block;margin:0 auto 12px"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/><path d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg><p>Sin avisos programados</p><p style="font-size:12px;margin-top:4px">Crea tu primer recordatorio WhatsApp</p></div>';
+    return;
+  }
+  const sorted=[...lista].sort((a,b)=>(a.fechaHora||'').localeCompare(b.fechaHora||''));
+  el.innerHTML=sorted.map(r=>{
+    const cl=DB.clientes.find(c=>c.id===r.clienteId)||{establecimiento:'Sin cliente',phone:''};
+    const fh=r.fechaHora?new Date(r.fechaHora):null;
+    const fechaStr=fh?fh.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}):'Sin fecha';
+    const horaStr=fh?fh.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}):'';
+    const msj=resolverVariables(r.mensaje,r);
+    const icons={pedido:'🛒',pago:'💰',cumple:'🎂',promo:'🎁',personalizado:'✍️'};
+    const estado=r.estado||'activo';
+    return '<div class="prog-item '+estado+'">'
+      +'<div style="display:flex;align-items:flex-start;gap:10px">'
+      +'<div style="font-size:24px;flex-shrink:0;margin-top:2px">'+(icons[r.tipo]||'📩')+'</div>'
+      +'<div style="flex:1;min-width:0">'
+      +'<div style="font-size:14px;font-weight:600;margin-bottom:2px">'+cl.establecimiento+'</div>'
+      +'<div style="font-size:12px;color:var(--texto-2)">'+(cl.phone||'Sin telefono')+'</div>'
+      +'<div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">'
+      +'<span class="wa-hora">'+horaStr+'</span>'
+      +'<span style="font-size:12px;color:var(--texto-2)">'+fechaStr+'</span>'
+      +'<span class="wa-pill '+estado+'">'+(estado==='enviado'?'Enviado':estado==='pausado'?'Pausado':estado==='pendiente'?'Pendiente hoy':'Activo')+'</span>'
+      +(r.repetir&&r.repetir!=='nunca'?'<span class="wa-pill" style="background:var(--fondo);border:1px solid var(--borde);color:var(--texto-2)">'+( r.repetir==='semanal'?'Semanal':'Mensual')+'</span>':'')
+      +'</div></div>'
+      +'<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">'
+      +(cl.phone&&estado!=='enviado'?'<button title="Enviar ahora" style="background:#25D366;border:none;border-radius:8px;padding:7px 10px;cursor:pointer;color:white;font-size:14px" onclick="enviarWaAhora(\''+r.id+'\')">&#x1F4E4;</button>':'')
+      +'<button title="Editar" style="background:var(--verde-claro);border:none;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:14px" onclick="editarRec(\''+r.id+'\')">&#x270F;&#xFE0F;</button>'
+      +'<button title="'+(estado==='pausado'?'Activar':'Pausar')+'" style="background:var(--amarillo-claro);border:none;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:14px" onclick="togglePausarRec(\''+r.id+'\')">'+( estado==='pausado'?'&#x25B6;&#xFE0F;':'&#x23F8;')+'</button>'
+      +'<button title="Eliminar" style="background:var(--rojo-claro);border:none;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:14px;color:var(--rojo)" onclick="eliminarRec(\''+r.id+'\')">&#x1F5D1;</button>'
+      +'</div></div>'
+      +'<div class="msg-preview" style="margin-top:10px">'+msj.replace(/\n/g,'<br>')+'</div>'
+      +(r.notas?'<div style="font-size:11px;color:var(--texto-2);margin-top:6px">Notas: '+r.notas+'</div>':'')
+      +'</div>';
+  }).join('');
+}
+
+function resolverVariables(msj, rec){
+  if(!msj) return '';
+  const cl=DB.clientes.find(c=>c.id===rec.clienteId)||{establecimiento:'',phone:''};
+  const fac=rec.facturaId?DB.facturas.find(f=>f.id===rec.facturaId):null;
+  return msj
+    .replace(/\{\{cliente\}\}/g, cl.establecimiento||'Cliente')
+    .replace(/\{\{negocio\}\}/g, DB.config.empresa||'Mi Negocio')
+    .replace(/\{\{fecha\}\}/g,   rec.fechaHora?new Date(rec.fechaHora).toLocaleDateString('es-CO'):hoyISO())
+    .replace(/\{\{total\}\}/g,   fac?cop(fac.total):'—')
+    .replace(/\{\{factura\}\}/g, fac?fac.numero:'—')
+    .replace(/\{\{producto\}\}/g,fac&&fac.items.length?fac.items[0].nombre:'—')
+    .replace(/\{\{tel\}\}/g,     cl.phone||'—');
+}
+
+function cargarFormRec(){
+  const selCl=document.getElementById('rec-cliente'); if(!selCl) return;
+  selCl.innerHTML='<option value="">— Seleccionar cliente —</option>'
+    +DB.clientes.map(c=>'<option value="'+c.id+'">'+c.establecimiento+' — '+c.nombre+' '+c.apellidos+'</option>').join('');
+  const selFac=document.getElementById('rec-factura');
+  if(selFac) selFac.innerHTML='<option value="">— Sin factura —</option>'
+    +[...DB.facturas].reverse().slice(0,25).map(f=>{const cl=DB.clientes.find(c=>c.id===f.clienteId);return '<option value="'+f.id+'">'+f.numero+' — '+(cl?cl.establecimiento:'')+' — '+cop(f.total)+'</option>';}).join('');
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const fd=document.getElementById('rec-fecha');
+  if(fd&&!fd.value) fd.value=tomorrow.toISOString().split('T')[0];
+  const varEl=document.getElementById('rec-variables');
+  if(varEl) varEl.innerHTML=REC_VARS.map(v=>'<span class="variable-chip" onclick="insertarVariable(\''+v+'\')">'+v+'</span>').join('');
+  if(!editandoRecId) onRecTipoChange(document.getElementById('rec-tipo')&&document.getElementById('rec-tipo').value||'pedido');
+}
+
+function onRecTipoChange(tipo){
+  const pt=getPlantillas();
+  const el=document.getElementById('rec-mensaje');
+  if(el&&!editandoRecId) el.value=pt[tipo]||pt.personalizado||'';
+  actualizarPreviewRec();
+}
+
+function onRecClienteChange(id){
+  const info=document.getElementById('rec-cliente-tel');
+  if(!info) return;
+  const cl=DB.clientes.find(c=>c.id===id);
+  if(cl&&cl.phone){
+    info.style.display='block'; info.style.color='var(--texto-2)';
+    info.innerHTML='Tel: '+cl.phone+(cl.nombre?' · '+cl.nombre+' '+cl.apellidos:'');
+  } else if(cl){
+    info.style.display='block'; info.style.color='var(--rojo)';
+    info.innerHTML='Este cliente no tiene telefono registrado. Agrégalo en Clientes primero.';
+  } else { info.style.display='none'; }
+  actualizarPreviewRec();
+}
+
+function insertarVariable(v){
+  const el=document.getElementById('rec-mensaje'); if(!el) return;
+  const s=el.selectionStart,e=el.selectionEnd;
+  el.value=el.value.slice(0,s)+v+el.value.slice(e);
+  el.selectionStart=el.selectionEnd=s+v.length;
+  el.focus(); actualizarPreviewRec();
+}
+
+function actualizarPreviewRec(){
+  const el=document.getElementById('rec-preview');
+  const msj=document.getElementById('rec-mensaje')&&document.getElementById('rec-mensaje').value||'';
+  const cId=document.getElementById('rec-cliente')&&document.getElementById('rec-cliente').value||'';
+  const fId=document.getElementById('rec-factura')&&document.getElementById('rec-factura').value||'';
+  const fecha=document.getElementById('rec-fecha')&&document.getElementById('rec-fecha').value||hoyISO();
+  const hora=document.getElementById('rec-hora')&&document.getElementById('rec-hora').value||'08:00';
+  if(el) el.innerHTML=resolverVariables(msj,{clienteId:cId,facturaId:fId,fechaHora:fecha+'T'+hora}).replace(/\n/g,'<br>')||'<span style="opacity:.4">Vista previa del mensaje...</span>';
+}
+
+function guardarRecordatorio(){
+  const cId=document.getElementById('rec-cliente').value;
+  const msj=document.getElementById('rec-mensaje').value.trim();
+  const fecha=document.getElementById('rec-fecha').value;
+  const hora=document.getElementById('rec-hora').value;
+  if(!cId){toast('Selecciona un cliente');return;}
+  if(!msj){toast('Escribe un mensaje');return;}
+  if(!fecha){toast('Selecciona una fecha');return;}
+  const cl=DB.clientes.find(c=>c.id===cId);
+  if(!cl||!cl.phone){toast('El cliente no tiene telefono registrado');return;}
+  const datos={clienteId:cId,tipo:document.getElementById('rec-tipo').value,
+    fechaHora:fecha+'T'+(hora||'08:00'),mensaje:msj,
+    repetir:document.getElementById('rec-repetir').value,
+    facturaId:document.getElementById('rec-factura').value||null,
+    notas:document.getElementById('rec-notas').value.trim(),estado:'activo'};
+  if(!DB.recordatorios)DB.recordatorios=[];
+  if(editandoRecId){
+    const idx=DB.recordatorios.findIndex(x=>x.id===editandoRecId);
+    if(idx>=0)DB.recordatorios[idx]={...DB.recordatorios[idx],...datos};
+    save();toast('Aviso actualizado');editandoRecId=null;
+  } else {
+    DB.recordatorios.push({id:uid(),...datos,creadoEn:hoyISO()});
+    save();toast('Aviso programado para '+new Date(datos.fechaHora).toLocaleDateString('es-CO'));
+  }
+  limpiarFormRec(); renderRecordatorios();
+  const tab=document.querySelector('#sec-recordatorios .tab');
+  if(tab)switchTab(tab,'tr-lista');
+}
+
+function limpiarFormRec(){
+  ['rec-cliente','rec-factura','rec-notas','rec-mensaje'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('rec-tipo').value='pedido';
+  document.getElementById('rec-repetir').value='nunca';
+  const pi=document.getElementById('rec-preview');if(pi)pi.innerHTML='';
+  const ci=document.getElementById('rec-cliente-tel');if(ci)ci.style.display='none';
+  const t=document.getElementById('rec-form-title');if(t)t.textContent='Programar aviso WhatsApp';
+  const b=document.getElementById('rec-save-btn');if(b){b.textContent='Guardar aviso';b.style.gridColumn='span 2';}
+  const x=document.getElementById('rec-cancel-btn');if(x)x.style.display='none';
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const fd=document.getElementById('rec-fecha');if(fd)fd.value=tomorrow.toISOString().split('T')[0];
+  const fh=document.getElementById('rec-hora');if(fh)fh.value='08:00';
+  onRecTipoChange('pedido'); editandoRecId=null;
+}
+
+function cancelarRec(){
+  limpiarFormRec();
+  const tab=document.querySelector('#sec-recordatorios .tab');
+  if(tab)switchTab(tab,'tr-lista');
+}
+
+function editarRec(id){
+  const r=(DB.recordatorios||[]).find(x=>x.id===id);if(!r)return;
+  editandoRecId=id; cargarFormRec();
+  document.getElementById('rec-cliente').value=r.clienteId||'';
+  document.getElementById('rec-tipo').value=r.tipo||'pedido';
+  document.getElementById('rec-repetir').value=r.repetir||'nunca';
+  document.getElementById('rec-factura').value=r.facturaId||'';
+  document.getElementById('rec-notas').value=r.notas||'';
+  document.getElementById('rec-mensaje').value=r.mensaje||'';
+  if(r.fechaHora){const p=r.fechaHora.split('T');const fd=document.getElementById('rec-fecha');const fh=document.getElementById('rec-hora');if(fd)fd.value=p[0]||'';if(fh)fh.value=(p[1]||'08:00').slice(0,5);}
+  onRecClienteChange(r.clienteId||''); actualizarPreviewRec();
+  const t=document.getElementById('rec-form-title');if(t)t.textContent='Editar aviso WhatsApp';
+  const b=document.getElementById('rec-save-btn');if(b){b.textContent='Actualizar aviso';b.style.gridColumn='';}
+  const x=document.getElementById('rec-cancel-btn');if(x)x.style.display='block';
+  const tabs=document.querySelectorAll('#sec-recordatorios .tab');
+  if(tabs[1])switchTab(tabs[1],'tr-nuevo');
+  window.scrollTo(0,0);
+}
+
+function enviarWaAhora(id){
+  const r=(DB.recordatorios||[]).find(x=>x.id===id);if(!r)return;
+  const cl=DB.clientes.find(c=>c.id===r.clienteId);
+  if(!cl||!cl.phone){toast('Sin telefono registrado');return;}
+  const msj=resolverVariables(r.mensaje,r);
+  const phone=cl.phone.replace(/\D/g,'');
+  const num=phone.startsWith('57')?phone:'57'+phone;
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msj),'_blank');
+  if(r.repetir==='nunca'){
+    r.estado='enviado';r.enviadoEn=new Date().toISOString();save();renderRecordatorios();
+    toast('Enviado. Aviso marcado como completado.');
+  } else {
+    const fh=new Date(r.fechaHora);
+    if(r.repetir==='semanal')fh.setDate(fh.getDate()+7);
+    if(r.repetir==='mensual')fh.setMonth(fh.getMonth()+1);
+    r.fechaHora=fh.toISOString().slice(0,16);
+    r.ultimoEnvio=new Date().toISOString();
+    save();renderRecordatorios();
+    toast('Enviado. Proximo aviso: '+fh.toLocaleDateString('es-CO'));
+  }
+}
+
+function togglePausarRec(id){
+  const r=(DB.recordatorios||[]).find(x=>x.id===id);if(!r)return;
+  r.estado=r.estado==='pausado'?'activo':'pausado';
+  save();renderRecordatorios();toast(r.estado==='activo'?'Aviso activado':'Aviso pausado');
+}
+
+function eliminarRec(id){
+  if(!confirm('Eliminar este aviso programado?'))return;
+  DB.recordatorios=(DB.recordatorios||[]).filter(x=>x.id!==id);
+  save();renderRecordatorios();toast('Aviso eliminado');
+}
+
+function actualizarEstadosRec(){
+  const ahora=new Date();let changed=false;
+  (DB.recordatorios||[]).forEach(r=>{
+    if(r.estado!=='activo'||!r.fechaHora)return;
+    const fh=new Date(r.fechaHora);
+    if(fh<=ahora&&r.repetir==='nunca'){r.estado='pendiente';changed=true;}
+  });
+  if(changed)save();
+}
+
+function actualizarBadgeNav(n){
+  const b=document.getElementById('nav-rec-count');if(!b)return;
+  if(n>0){b.style.display='inline-flex';b.textContent=n>9?'9+':String(n);}
+  else b.style.display='none';
+}
+
+function checkAvisosHoy(){
+  const ahora=new Date();const hoyStr=ahora.toISOString().split('T')[0];
+  const pend=(DB.recordatorios||[]).filter(r=>{
+    if(r.estado!=='activo'||!r.fechaHora)return false;
+    const fh=new Date(r.fechaHora);
+    return fh.toISOString().split('T')[0]===hoyStr&&fh<=ahora;
+  });
+  const activos=(DB.recordatorios||[]).filter(r=>r.estado==='activo').length;
+  actualizarBadgeNav(pend.length||activos);
+  if(pend.length===1){
+    const cl=DB.clientes.find(c=>c.id===pend[0].clienteId)||{establecimiento:'?'};
+    toast('Aviso pendiente: '+cl.establecimiento,4000);
+  } else if(pend.length>1){
+    toast(pend.length+' avisos WhatsApp pendientes hoy',4000);
+  }
+}
+
+function cargarPlantillasUI(){
+  const el=document.getElementById('plantillas-lista');if(!el)return;
+  const pt=getPlantillas();
+  const labels={pedido:'Pedido / Entrega',pago:'Pago / Cobro',cumple:'Cumpleanos',promo:'Promocion',personalizado:'Personalizado'};
+  el.innerHTML=Object.keys(labels).map(k=>'<div style="margin-bottom:16px"><div style="font-size:12px;font-weight:600;color:var(--texto-2);margin-bottom:6px">'+labels[k]+'</div><textarea id="ptl-'+k+'" style="width:100%;font-size:12px;line-height:1.6;height:90px;border:1px solid var(--borde);border-radius:var(--radio-sm);padding:8px 10px;font-family:inherit;background:var(--fondo);resize:vertical">'+( pt[k]||'')+'</textarea></div>').join('');
+}
+
+function guardarPlantillas(){
+  ['pedido','pago','cumple','promo','personalizado'].forEach(k=>{
+    const el=document.getElementById('ptl-'+k);
+    if(el){if(!DB.plantillasMsj)DB.plantillasMsj={};DB.plantillasMsj[k]=el.value;}
+  });
+  save();toast('Plantillas guardadas');
+}
+
+
+// ===== INIT =====
+function iniciarApp(){
+  document.getElementById('empresa-nombre-header').textContent = DB.config.empresa||'Mi Negocio';
+
+  // Restaurar logo si existe
+  if(DB.config.logo){
+    const logoImg=document.getElementById('logo-preview-img');
+    const logoBox=document.getElementById('logo-upload-box');
+    const logoPh=document.getElementById('logo-placeholder');
+    if(logoImg){logoImg.src=DB.config.logo;logoImg.style.display='block';}
+    if(logoPh) logoPh.style.display='none';
+    if(logoBox) logoBox.classList.add('has-img');
+  }
+
+  // Estado nube
+  if(DB.config.gsScript){
+    setCloudStatus('ok','Conectado');
+    actualizarEstadoGS('idle');
+  }
+  if(DB.config.lastSync){
+    const lsEl=document.getElementById('gs-last-sync');
+    if(lsEl){lsEl.style.display='block';lsEl.textContent='Última sincronización: '+DB.config.lastSync;}
+  }
+
+  // Toggle auto-sync ON por defecto si hay URL
+  if(DB.config.gsScript){
+    const tog=document.getElementById('tog-autosync');
+    if(tog) tog.classList.add('on');
+  }
+
+  // Demo data sólo si es la primera vez (sin URL configurada y sin datos)
+  if(!DB.config.gsScript && !DB.productos.length && !DB.clientes.length){
+    DB.productos=[
+      {id:uid(),nombre:'Arroz Diana 1kg',codigo:'ARR-001',precio:3200,stock:120,stockMin:10,categoria:'Alimentos',fecha:hoyISO()},
+      {id:uid(),nombre:'Aceite Girasol 1L',codigo:'ACE-001',precio:12500,stock:8,stockMin:10,categoria:'Alimentos',fecha:hoyISO()},
+      {id:uid(),nombre:'Leche Alquería 1L',codigo:'LEC-001',precio:4800,stock:3,stockMin:5,categoria:'Lácteos',fecha:hoyISO()},
+      {id:uid(),nombre:'Azúcar refinada 1kg',codigo:'AZU-001',precio:4100,stock:65,stockMin:10,categoria:'Alimentos',fecha:hoyISO()},
+    ];
+    DB.clientes=[
+      {id:uid(),establecimiento:'Tienda El Sol',nombre:'Juan',apellidos:'Mora',identificacion:'1001234567',phone:'3105550101',email:'juan@sol.com',direccion:'Calle 10 #5-20 Cali',lat:'3.4516',lng:'-76.5320',notas:'',fecha:hoyISO()},
+      {id:uid(),establecimiento:'Supermercado LP',nombre:'Laura',apellidos:'Pérez',identificacion:'900456789-1',phone:'3152228800',email:'laura@slp.com',direccion:'Av 6N #23-15 Cali',lat:'3.4600',lng:'-76.5100',notas:'',fecha:hoyISO()},
+    ];
+    save();
+  }
+
+  renderInicio();
+  actualizarContadoresGS();
+}
+
+// Cargar datos locales primero (respuesta inmediata)
+load();
+
+// Si hay URL configurada → cargar desde nube (puede tener datos más recientes)
+if(DB.config.gsScript){
+  cargarDesdNube().then(()=>{ iniciarApp(); }).catch(()=>{ iniciarApp(); });
+} else {
+  iniciarApp();
+}
+</script>
+</body>
+</html>
